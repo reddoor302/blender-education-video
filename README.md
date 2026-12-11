@@ -35,6 +35,16 @@
 - `output/final/`：結合済み動画・字幕・マニフェスト
 - `docs/`：設計・操作手順・品質基準
 
+## 最初の実行
+
+Python 3をインストールし、リポジトリのルートで次を実行します。
+
+```powershell
+python .\\scripts\\text_ingest.py .\\input\\source.txt
+```
+
+詳しい手順は `docs/text_ingest_guide.md` を参照してください。
+
 ## 操作手順
 詳細は `docs/long_document_pipeline.md` と `docs/chatgpt_to_blender_workflow.md` を参照してください。
 
