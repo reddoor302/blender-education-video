@@ -164,3 +164,33 @@ class TestRenderClip(unittest.TestCase):
             clip, record, render_clip.analyze_error(record))
         self.assertIn("clip_001 再生成依頼", prompt)
         self.assertIn("字幕（SUBTITLES）の文面と時刻は変えない", prompt)
+
+
+import code_safety
+import verify_final
+
+
+class TestCodeSafety(unittest.TestCase):
+    def test_allows_edu_lib(self):
+        self.assertEqual(
+            code_safety.check_code("import edu_lib as edu\nedu.ground()\n"), [])
+
+    def test_rejects_os_import(self):
+        problems = code_safety.check_code("import os\nos.system('x')\n")
+        self.assertTrue(any("import" in p for p in problems))
+
+    def test_rejects_open_and_eval(self):
+        problems = code_safety.check_code("open('x')\neval('1')\n")
+        self.assertEqual(len(problems), 2)
+
+
+class TestVerifyFinal(unittest.TestCase):
+    def test_parse_fps(self):
+        self.assertEqual(verify_final.parse_fps("30/1"), 30.0)
+
+    def test_srt_last_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "final.srt"
+            path.write_text(
+                "1\n00:02:56,000 --> 00:03:00,000\n字幕\n", encoding="utf-8")
+            self.assertEqual(verify_final.srt_last_end(path), 180.0)

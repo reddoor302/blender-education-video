@@ -178,6 +178,13 @@ python .\scripts\join_clips.py
 ```
 
 最終動画と時刻補正済み字幕が `output/final/final.mp4` / `final.srt` に出力されます。
+全クリップの描画から結合・検証までを一度に行う場合は `scripts/render_all.py` を使います。
+完成動画の解像度・FPS・尺・音声・字幕時刻は `scripts/verify_final.py` で検証できます。
+
+レンダリング設定（解像度・FPS・プレビュー倍率）は `config/render_settings.json` が単一の読み込み元です。
+優先順位は「CLI引数 > config/render_settings.json > コード内既定値」です。
+生成コードは実行前にAST安全検査（`scripts/code_safety.py`、許可importは `edu_lib` と `math` のみ）を受けます。
+これは多層防御の一層でありサンドボックスではないため、実行前の人による確認も行ってください。
 長編動画の制作・品質確認については、[長文動画制作仕様](docs/long_document_pipeline.md) を参照してください。
 
 ## 主要フォルダ

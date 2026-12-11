@@ -100,6 +100,9 @@ def check_clip(clip, report):
     code_path = ROOT / clip["blender_script"]
     if code_path.exists():
         code = code_path.read_text(encoding="utf-8")
+        import code_safety
+        for problem in code_safety.check_file(code_path):
+            report.error("{}: 安全検査: {}".format(cid, problem))
         for pattern in DANGEROUS:
             if pattern in code:
                 report.error(

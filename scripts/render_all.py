@@ -60,6 +60,12 @@ def main():
     result = subprocess.run(cmd, cwd=str(ROOT))
     if result.returncode != 0:
         return result.returncode
+    verify = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "verify_final.py")],
+        cwd=str(ROOT))
+    if verify.returncode != 0:
+        print("完成動画の検証に不合格です。上の内容を確認してください。")
+        return verify.returncode
     print("完成: output/final/final.mp4 / output/final/final.srt")
     return 0
 

@@ -19,6 +19,29 @@ import bpy
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def load_settings():
+    """レンダリング設定の単一の読み込み元。
+
+    優先順位: CLI引数 > config/render_settings.json > コード内既定値。
+    """
+    settings = {"resolution_x": 1920, "resolution_y": 1080,
+                "fps": 30, "preview_scale": 0.5}
+    config = ROOT / "config" / "render_settings.json"
+    if config.is_file():
+        settings.update(json.loads(config.read_text(encoding="utf-8")))
+    return settings
+
+
+def check_generated_code(script_path):
+    """実行前にAST安全検査を行う（多層防御の一層。サンドボックスではない）。"""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import code_safety
+    problems = code_safety.check_file(script_path)
+    if problems:
+        raise ValueError(
+            "生成コードの安全検査に不合格です:\n" + "\n".join(problems))
+
+
 def parse_args():
     argv = sys.argv
     argv = argv[argv.index("--") + 1:] if "--" in argv else []
@@ -27,8 +50,10 @@ def parse_args():
     parser.add_argument("--output-dir", default="output")
     parser.add_argument("--name", default="lesson")
     parser.add_argument("--preview", action="store_true")
-    parser.add_argument("--resolution", default="1920x1080")
-    parser.add_argument("--fps", type=int, default=30)
+    parser.add_argument("--resolution", default=None,
+                        help="例: 1920x1080（省略時はconfig/render_settings.json）")
+    parser.add_argument("--fps", type=int, default=None,
+                        help="省略時はconfig/render_settings.json")
     parser.add_argument("--frame-start", type=int, default=0,
                         help="レンダリング開始フレーム（0=スクリプト設定）")
     parser.add_argument("--frame-end", type=int, default=0,
@@ -85,10 +110,17 @@ def main():
         raise FileNotFoundError("生成Pythonファイルが見つかりません: {}".format(script_path))
 
     output_dir.mkdir(parents=True, exist_ok=True)
+    settings = load_settings()
+    if args.resolution is None:
+        args.resolution = "{}x{}".format(
+            settings["resolution_x"], settings["resolution_y"])
+    if args.fps is None:
+        args.fps = int(settings["fps"])
     try:
         width, height = [int(x) for x in args.resolution.lower().split("x", 1)]
     except Exception:
-        raise ValueError("--resolutionは例: 1280x720 の形式で指定してください")
+        raise ValueError("--resolutionは例: 1920x1080 の形式で指定してください")
+    check_generated_code(script_path)
 
     os.environ["EDU_VIDEO_PROJECT_ROOT"] = str(ROOT)
     os.environ["EDU_VIDEO_OUTPUT_DIR"] = str(output_dir)
@@ -102,7 +134,8 @@ def main():
     scene = bpy.context.scene
     scene.render.resolution_x = width
     scene.render.resolution_y = height
-    scene.render.resolution_percentage = 50 if args.preview else 100
+    scene.render.resolution_percentage = (
+        int(settings["preview_scale"] * 100) if args.preview else 100)
     scene.render.fps = args.fps
     if args.frame_start:
         scene.frame_start = args.frame_start
