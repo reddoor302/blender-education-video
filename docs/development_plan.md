@@ -1,17 +1,17 @@
-# 開発計画：ChatGPT × Blender教育動画制作
+# 開発計画：AI × Blender マニュアル動画制作
 
 ## 基本アーキテクチャ
-教材の理解・台本・シーン設計・Blender Pythonコード生成はChatGPTが担当し、3D制作・アニメーション・レンダリングはローカルPCのBlenderが担当します。JSONは進捗・分析結果などの補助管理に限定し、動画生成の主入力にはしません。
+教材・作業内容の理解、台本・シーン設計・Blender Pythonコード生成はAIが担当し、3D制作・アニメーション・レンダリングはローカルPCのBlenderが担当します。JSONは進捗・分析結果・クリップ管理などの補助データとして利用します。
 
 ## フェーズ1：制作方式の確定
-- [x] ChatGPTがBlender Pythonコードを生成する方式
-- [x] ChatGPTとBlenderを人がつなぐ半自動方式
+- [x] AIがBlender Pythonコードを生成する方式
+- [x] AIとBlenderを人がつなぐ半自動方式
 - [x] ローポリ調の標準テーマ
 - [x] 無料・自作・AI生成素材を使う設計
 - [x] 素材本体はローカル、カタログはGitHubで管理
 - [x] プレーンテキスト入力を採用
 - [x] PDF・OCRを対象外にする
-- [x] 旧JSON動画生成方式を廃止し、ChatGPT生成のBlender Python方式に統一
+- [x] 旧JSON動画生成方式を廃止し、AI生成のBlender Python方式に統一
 
 ## フェーズ2：長文テキスト・分割制作
 - [x] 30ページ相当以上の文章量を想定した分割処理方針
