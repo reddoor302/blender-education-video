@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -126,7 +127,7 @@ def main() -> int:
         temp.replace(destination)
 
         chunk["status"] = "analyzed" if args.mark_reviewed else "analysis_saved"
-        chunk["analysis_file"] = destination.relative_to(manifest_path.parent).as_posix()
+        chunk["analysis_file"] = Path(os.path.relpath(destination, manifest_path.parent)).as_posix()
         chunk["analysis_sha256"] = hashlib.sha256(payload.encode("utf-8")).hexdigest()
         chunk["analysis_saved_at"] = saved_at
         if args.mark_reviewed:
