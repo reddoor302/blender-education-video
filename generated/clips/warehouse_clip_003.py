@@ -32,8 +32,9 @@ worker = edu.person(
     pants=(0.18, 0.22, 0.30),
     hat=True
 )
-edu.key(worker, 1, loc=(-7, 0, 0))
-edu.key(worker, FRAME_END, loc=(-7, 0, 0))
+edu.key(worker, 1, loc=(-4.3, -1.6, 0))
+edu.key(worker, FRAME_END, loc=(-4.3, -1.6, 0))
+edu.bend_while_working(worker, 150, 720)
 
 # 作業台
 edu.box("WorkTable", (0, 1.0, 0.85), (5.5, 2.0, 0.25), table_color)
@@ -75,15 +76,14 @@ for i, obj in enumerate(products):
 
 # 説明ラベル
 edu.label("MainTitle", "商品を専用袋に入れる", (0, -1.2, 4.2), size=0.75)
-edu.label("Step1", "商品を1〜4個用意", (5.0, -0.8, 2.5), size=0.45)
+edu.label("Step1", "商品を1〜4個用意", (5.0, -0.8, 3.1), size=0.45)
 edu.label("Step2", "専用袋に入れる", (0, -1.0, 2.5), size=0.45)
-edu.label("Step3", "袋の中に商品をまとめる", (0, -1.0, 3.0), size=0.4)
 
 # 字幕
 edu.captions(SUBTITLES, fps=FPS, frame_end=FRAME_END)
 
 # カメラ・照明
-edu.camera("front", target_loc=(0, 0, 1.5), lens=38)
+edu.camera("front", target_loc=(0, 0, 1.7), lens=50)
 edu.lights()
 
 print("[EDU] シーン3：商品を専用袋に入れる")

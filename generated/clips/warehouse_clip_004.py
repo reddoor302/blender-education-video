@@ -32,8 +32,9 @@ worker = edu.person(
     pants=(0.18, 0.22, 0.30),
     hat=True
 )
-edu.key(worker, 1, loc=(-7, 0, 0))
-edu.key(worker, FRAME_END, loc=(-7, 0, 0))
+edu.key(worker, 1, loc=(-4.3, -1.6, 0))
+edu.key(worker, FRAME_END, loc=(-4.3, -1.6, 0))
+edu.bend_while_working(worker, 120, 780)
 
 # 作業台
 edu.box("WorkTable", (0, 1.0, 0.85), (5.5, 2.0, 0.25), table_color)
@@ -105,7 +106,7 @@ edu.label(
 # 字幕
 edu.captions(SUBTITLES, fps=FPS, frame_end=FRAME_END)
 
-edu.camera("front", target_loc=(0, 0, 1.5), lens=38)
+edu.camera("front", target_loc=(0, 0, 1.7), lens=50)
 edu.lights()
 
 print("[EDU] シーン4：袋を閉じて送り状を貼る")

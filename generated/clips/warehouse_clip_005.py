@@ -32,8 +32,9 @@ worker = edu.person(
     pants=(0.18, 0.22, 0.30),
     hat=True
 )
-edu.key(worker, 1, loc=(-7, 0, 0))
-edu.key(worker, FRAME_END, loc=(-7, 0, 0))
+edu.key(worker, 1, loc=(-4.3, -1.6, 0))
+edu.key(worker, FRAME_END, loc=(-4.3, -1.6, 0))
+edu.bend_while_working(worker, 90, 750)
 
 # 作業台
 edu.box("WorkTable", (-3.0, 0.8, 0.85), (3.0, 1.8, 0.25), table)
@@ -114,7 +115,7 @@ edu.label(
 # 字幕
 edu.captions(SUBTITLES, fps=FPS, frame_end=FRAME_END)
 
-edu.camera("front", target_loc=(0, 0, 1.6), lens=38)
+edu.camera("front", target_loc=(0, 0, 1.7), lens=50)
 edu.lights()
 
 print("[EDU] シーン5：商品をカゴ台車に積む")

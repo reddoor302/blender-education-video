@@ -1,7 +1,7 @@
 {
   "output_dir": "output",
-  "resolution_x": 1280,
-  "resolution_y": 720,
+  "resolution_x": 1920,
+  "resolution_y": 1080,
   "fps": 30,
   "preview_scale": 0.5,
   "preview_seconds_per_scene": 2,

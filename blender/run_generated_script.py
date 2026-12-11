@@ -27,7 +27,7 @@ def parse_args():
     parser.add_argument("--output-dir", default="output")
     parser.add_argument("--name", default="lesson")
     parser.add_argument("--preview", action="store_true")
-    parser.add_argument("--resolution", default="1280x720")
+    parser.add_argument("--resolution", default="1920x1080")
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--frame-start", type=int, default=0,
                         help="レンダリング開始フレーム（0=スクリプト設定）")

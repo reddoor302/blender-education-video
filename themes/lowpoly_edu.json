@@ -1,1 +1,79 @@
-{"camera":{"lens":34,"preset":"overview"},"caption":{"board_height":1.5,"board_width":13.5,"max_chars_per_line":24,"max_lines":2,"text_size":0.95},"colors":{"accent":[0.92,0.38,0.25],"background":[0.62,0.8,0.94],"building_body":[0.86,0.84,0.8],"building_roof":[0.55,0.34,0.28],"caption_board":[0.12,0.28,0.45],"caption_text":[1.0,1.0,1.0],"card_board":[0.98,0.85,0.35],"card_text":[0.12,0.12,0.14],"ground":[0.42,0.72,0.42],"label_board":[0.97,0.95,0.88],"label_text":[0.1,0.1,0.12]},"description":"明るいローポリ調の標準テーマ。パステルグリーンの地面、青空、白・淡色の建物、黒い輪郭風の明るいラベル、右上の章カード、下部の大きな日本語字幕。","name":"lowpoly_edu","render":{"fps":30,"resolution":[1280,720]}}
+{
+  "camera": {
+    "lens": 34,
+    "preset": "overview"
+  },
+  "caption": {
+    "board_height": 1.5,
+    "board_width": 13.5,
+    "max_chars_per_line": 24,
+    "max_lines": 2,
+    "text_size": 0.95
+  },
+  "colors": {
+    "accent": [
+      0.92,
+      0.38,
+      0.25
+    ],
+    "background": [
+      0.62,
+      0.8,
+      0.94
+    ],
+    "building_body": [
+      0.86,
+      0.84,
+      0.8
+    ],
+    "building_roof": [
+      0.55,
+      0.34,
+      0.28
+    ],
+    "caption_board": [
+      0.12,
+      0.28,
+      0.45
+    ],
+    "caption_text": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "card_board": [
+      0.98,
+      0.85,
+      0.35
+    ],
+    "card_text": [
+      0.12,
+      0.12,
+      0.14
+    ],
+    "ground": [
+      0.42,
+      0.72,
+      0.42
+    ],
+    "label_board": [
+      0.97,
+      0.95,
+      0.88
+    ],
+    "label_text": [
+      0.1,
+      0.1,
+      0.12
+    ]
+  },
+  "description": "明るいローポリ調の標準テーマ。パステルグリーンの地面、青空、白・淡色の建物、黒い輪郭風の明るいラベル、右上の章カード、下部の大きな日本語字幕。",
+  "name": "lowpoly_edu",
+  "render": {
+    "fps": 30,
+    "resolution": [
+      1920,
+      1080
+    ]
+  }
+}

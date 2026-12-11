@@ -64,7 +64,7 @@ def load_theme(name="lowpoly_edu"):
 # シーン初期化
 # ------------------------------------------------------------
 
-def setup_scene(fps=30, frame_end=300, resolution=(1280, 720),
+def setup_scene(fps=30, frame_end=300, resolution=(1920, 1080),
                 background=None, theme="lowpoly_edu"):
     if theme:
         try:
@@ -100,6 +100,9 @@ def setup_scene(fps=30, frame_end=300, resolution=(1280, 720),
         scene.render.engine = "BLENDER_WORKBENCH"
     scene.render.resolution_x, scene.render.resolution_y = resolution
     scene.render.resolution_percentage = 100
+    eevee = getattr(scene, "eevee", None)
+    if eevee is not None and hasattr(eevee, "taa_render_samples"):
+        eevee.taa_render_samples = 16
     scene.render.fps = fps
     scene.frame_start = 1
     scene.frame_end = frame_end
