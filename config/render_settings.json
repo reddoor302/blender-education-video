@@ -1,0 +1,16 @@
+{
+  "output_dir": "output",
+  "resolution_x": 1280,
+  "resolution_y": 720,
+  "fps": 30,
+  "preview_scale": 0.5,
+  "preview_seconds_per_scene": 2,
+  "file_format": "MPEG4",
+  "video_codec": "H264",
+  "audio_codec": "AAC",
+  "font_path": "",
+  "background_color": [0.035, 0.055, 0.09, 1.0],
+  "accent_color": [0.15, 0.72, 0.78, 1.0],
+  "text_color": [0.94, 0.96, 1.0, 1.0],
+  "muted_color": [0.62, 0.69, 0.78, 1.0]
+}
