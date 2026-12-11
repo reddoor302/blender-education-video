@@ -81,6 +81,16 @@ def setup_scene(fps=30, frame_end=300, resolution=(1280, 720),
             if item.users == 0:
                 block.remove(item)
     scene = bpy.context.scene
+
+    # 教育用動画向けに色をはっきり表示する
+    try:
+        scene.view_settings.view_transform = "Standard"
+        scene.view_settings.look = "None"
+        scene.view_settings.exposure = 0.0
+        scene.view_settings.gamma = 1.0
+    except Exception as e:
+        print("[EDU] Color management setting:", e)
+
     engines = bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys()
     if "BLENDER_EEVEE_NEXT" in engines:
         scene.render.engine = "BLENDER_EEVEE_NEXT"
