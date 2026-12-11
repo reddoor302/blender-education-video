@@ -218,3 +218,17 @@ class TestJobSchema(unittest.TestCase):
         data["steps"][1]["order"] = 5
         problems = job_schema.validate(data)
         self.assertTrue(any("order" in p for p in problems))
+
+
+import extract_frames
+
+
+class TestExtractFrames(unittest.TestCase):
+    def test_clip_midpoints(self):
+        manifest = {"clips": [
+            {"clip_id": "clip_001", "duration_seconds": 25},
+            {"clip_id": "clip_002", "duration_seconds": 30},
+        ]}
+        self.assertEqual(
+            extract_frames.clip_midpoints(manifest),
+            [("clip_001", 0.0, 12.5), ("clip_002", 25.0, 40.0)])
