@@ -277,19 +277,13 @@ def build_lesson_scene(lesson, settings, args):
 
 
 def configure_video_output(scene, settings, output_path):
-    # Blender 5.x changed the format selector: set media_type to VIDEO first.
-    # This prevents the "FFMPEG not found" enum error seen when media_type is IMAGE.
+    # Blender 5.x: selecting VIDEO switches the media output mode.
+    # Do not assign image_settings.file_format = "FFMPEG" separately:
+    # the enum list for image formats does not include the video container.
     image_settings = scene.render.image_settings
-    try:
-        image_settings.media_type = "VIDEO"
-    except Exception:
-        pass
-    try:
-        image_settings.file_format = "FFMPEG"
-    except Exception as error:
-        raise RuntimeError(
-            "動画形式FFMPEGを設定できません。Blenderのバージョンと出力形式のAPIを確認してください。"
-        ) from error
+    image_settings.media_type = "VIDEO"
+    if not scene.render.is_movie_format:
+        raise RuntimeError("動画出力モードに切り替えられませんでした。")
 
     scene.render.ffmpeg.format = settings.get("file_format", "MPEG4")
     scene.render.ffmpeg.codec = settings.get("video_codec", "H264")
