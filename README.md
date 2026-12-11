@@ -1,85 +1,58 @@
-# 汎用教育動画ジェネレーター
+# ChatGPT × Blender 教育動画制作システム
 
-さまざまなジャンルの教材を、共通の仕組みでBlender動画に変換するプロジェクトです。JSON解説は最初のサンプル教材として扱い、将来的にはIT、ビジネス、作業手順、安全教育、科学、歴史、語学、資格学習などに対応します。
+教材の文章・資料をChatGPTで分析し、ChatGPTが生成したBlender Pythonスクリプトを自分のWindows PC上のBlenderで実行して、ローポリ風の3D教育動画を制作するプロジェクトです。
 
-## 基本方針
+## 正式な開発方針
 
-**教材データと動画制作エンジンを分離する。** 教材の章・説明・例はデータファイルで管理し、共通テンプレートと再利用可能な表示部品を組み合わせて動画を生成します。新ジャンルのたびにエンジンを作り直さない構造を目指します。
+- **AIによる教材理解・シーン設計・Pythonコード生成：ChatGPT**
+- **3Dシーン構築・アニメーション・レンダリング：Blender 5.3.1（当面の開発基準）**
+- **制作方式：ChatGPTが生成したPythonコードをファイルとして保存し、Blenderで実行**
+- **素材：無料配布素材・自作素材・AI生成素材に対応**
+- **標準ビジュアル：添付参考画像のような明るいローポリ調、俯瞰図、人物シーン、設備、説明ラベル、年代カード、字幕**
+- **素材本体：ローカルPCに保存。GitHubには素材カタログ・ライセンス・利用方法を保存**
+- **成果物：.blend と MP4（H.264）**
+- 将来、必要性を確認してからAI API連携やWebサービス化を検討する。初期版では自動AI接続を作らない。
 
-## 想定ワークフロー
+## 制作フロー
 
-1. 教材テキストや構造化データを入力
-2. 教材を共通スキーマに整理
-3. 入力内容と必須項目を検証
-4. 動画テンプレートとビジュアルテーマを選択
-5. シーン・図解・字幕・ナレーションを生成
-6. Blenderでプレビューを作成
-7. 内容・文字・尺を確認
-8. MP4（H.264）などで書き出し
+1. ChatGPTに教材文章・求人情報・マニュアル・学習資料を渡す。
+2. ChatGPTが内容を整理し、映像構成・シーン・カメラ・必要素材を設計する。
+3. ChatGPTが素材カタログを参照し、Blender Pythonスクリプトを生成する。
+4. 生成コードを `generated/blender_script.py` として保存する。
+5. 利用者がコードを確認してから、Blenderで実行する。
+6. Blenderでシーンを確認・修正し、.blend と MP4 を出力する。
 
-## 初期対応する動画形式
+## ディレクトリ
 
-- 講義・一般解説
-- 作業手順・操作説明
-- 用語解説
-- コード・データ構造解説
+- `ai_prompts/`：ChatGPTに渡す分析・コード生成指示
+- `input/`：教材の元文章・資料（ローカル保管を基本とする）
+- `generated/`：ChatGPTが生成したBlender Pythonコードとシーン計画
+- `blender/`：Blender実行ラッパー・共通Pythonライブラリ
+- `assets/`：素材カタログ・ライセンス情報・導入ガイド。実素材はローカル保管
+- `config/`：Blender・動画・テーマ設定
+- `output/`：.blend・MP4等の出力（Git管理対象外）
+- `docs/`：設計・操作手順・ライセンス・開発計画
 
-## 対応を拡張するジャンル例
+## 最初の実行
 
-- IT・プログラミング：JSON、Python、データベース
-- 仕事・作業手順：倉庫作業、安全教育、接客
-- ビジネス：会計、マーケティング、業務改善
-- 学習・教養：歴史、科学、地理、語学
-- 資格学習：簿記、IT資格、法律の基礎
-
-## ディレクトリ構成
-
-- docs/：要件、全体設計、データ仕様、テンプレート、品質管理、使い方
-- content/：ジャンル・教材ごとの入力データ
-- config/：レンダリング設定
-- blender/：Blender実行・シーン生成
-- components/：再利用可能な画面・3D表現部品
-- templates/：動画構成テンプレート
-- themes/：色・フォント・材質などの見た目設定
-- scripts/：入力検証、生成補助、書き出し
-- assets/：画像・フォント・アイコン等
-- audio/：ナレーション・BGM・効果音
-- output/：プレビュー・完成動画（原則Git管理対象外）
-
-## 設計資料・使い方
-
-- docs/system_architecture.md：汎用システムの全体設計
-- docs/content_schema.md：教材データの共通形式
-- docs/templates_and_components.md：動画テンプレートと表示部品
-- docs/pipeline_and_quality.md：制作工程と品質管理
-- docs/requirements.md：初期要件とJSON教材の技術仕様
-- docs/video_outline.md：JSON教材の構成案
-- docs/development_plan.md：開発工程
-- docs/mvp_usage.md：WindowsでのMVP実行方法
-
-## MVPの実行
-
-プロジェクトのルートフォルダから、Blenderをコマンドラインで起動します。
+プロジェクトのルートフォルダでPowerShellを開きます。
 
 ```powershell
-blender -b -P blender/render_lesson.py -- --lesson content/json-basics/lesson.json --preview
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P blender/run_generated_script.py -- --script generated/examples/data_center_scene.py --preview
 ```
 
-初期出力先：output/json-basics-preview.mp4
+Blenderのインストール先が異なる場合は、実際の `blender.exe` の場所に合わせてください。出力は `output/` です。
 
-詳しい手順・フォント設定・本番出力は docs/mvp_usage.md を参照してください。
+GUIで開いて確認する場合：
 
-## 開発方針
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" output/data-center-preview.blend
+```
 
-最初から大規模なWebサービスや複雑な自動化基盤を作らず、Windows PC上のBlenderで動く小さなエンジンから段階的に拡張します。教材JSONの読み込み、入力検証、基本テンプレート、共通表示部品、MP4出力を先に安定させます。
+## 旧JSON教材レンダラー
 
-## 出力の初期値
+`blender/render_lesson.py` は初期検証用の旧方式として残しています。現在の正式な制作フローはChatGPTがPythonコードを生成する方式です。
 
-- 試作：1280×720 / 30fps（プレビューは縮小）
-- 本編目標：1920×1080 / 30fps
-- 動画：MP4 / MPEG-4 / H.264
-- 日本語フォント・出力先・品質設定はconfig/render_settings.jsonで変更可能
+## 安全上の注意
 
-## 注意
-
-教材の事実確認と最終的な内容承認は制作工程に含めます。外部素材を利用する場合はライセンス・出典を記録します。大容量のレンダリング動画は原則Git管理対象外です。
+Blender PythonはPC上で任意の処理を実行できる強い権限を持ちます。ChatGPTが生成したコードでも、実行前に内容を確認してください。出所不明のコード・アドオン・素材を無条件に実行しないでください。実素材のライセンス、商用利用条件、再配布条件を素材ごとに記録します。
