@@ -260,7 +260,7 @@ def building(name, loc, size=(6, 3.4, 4.4), sign_text=None,
     if sign_text:
         box("SignBoard", (0, -d / 2 - 0.08, h - 0.55), (w * 0.85, 0.12, 0.95),
             mat("sign", (0.96, 0.86, 0.32)), parent=root)
-        text_obj("SignText", sign_text, (0, -d / 2 - 0.28, h - 0.55), 0.58,
+        text_obj("SignText", sign_text, (0, -d / 2 - 0.28, h - 0.55), 0.72,
                  mat("text_dark", (0.10, 0.10, 0.12)), parent=root)
     return root
 
@@ -311,21 +311,21 @@ def captions(items, fps=30, frame_end=None):
     字幕バーは手前・低い位置に置くこと。高い位置に置くと
     シーン中央を覆って人物や設備が隠れてしまう。
     """
-    board = box("CaptionBoard", (0, -9.5, 2.65), (17.5, 0.18, 2.1),
+    board = box("CaptionBoard", (0, -8.2, 1.55), (13.5, 0.18, 1.5),
                 mat("caption_board", (0.12, 0.28, 0.45), roughness=0.5),
                 rot=(math.radians(-25), 0, 0))
     white = mat("text_white", (1.0, 1.0, 1.0), roughness=0.4)
     for start, end, body in items:
-        cap = text_obj("Caption", body, (0, -9.78, 2.7), 0.82, white)
+        cap = text_obj("Caption", body, (0, -8.48, 1.6), 0.95, white)
         show_between(cap, int(start * fps) + 1, int(end * fps), frame_end=frame_end)
     return board
 
 
 def summary_board(body, start_frame, frame_end):
     """最後のまとめボード。"""
-    board = box("InfoBoard", (0, -2.5, 3.6), (15.5, 0.2, 6.4),
+    board = box("InfoBoard", (0, -2.5, 3.4), (11.5, 0.2, 4.8),
                 mat("white", (0.97, 0.97, 0.97)), rot=(math.radians(-25), 0, 0))
-    text = text_obj("InfoText", body, (0, -2.88, 3.65), 0.86,
+    text = text_obj("InfoText", body, (0, -2.88, 3.45), 0.95,
                     mat("text_dark", (0.10, 0.10, 0.12)))
     show_between(board, start_frame, frame_end, frame_end=frame_end)
     show_between(text, start_frame, frame_end, frame_end=frame_end)

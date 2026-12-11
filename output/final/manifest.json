@@ -4,7 +4,7 @@
   "clips": [
     {
       "clip_id": "clip_001",
-      "title": "導入",
+      "title": "データセンター入門",
       "script": "script/clips/clip_001.md",
       "blender_script": "generated/clips/clip_001.py",
       "subtitles": "script/subtitles/clip_001.json",
@@ -12,7 +12,7 @@
       "srt": "output/clips/clip_001/clip_001.srt",
       "duration_seconds": 20.0,
       "depends_on": [],
-      "status": "planned"
+      "status": "scripted"
     },
     {
       "clip_id": "clip_002",
