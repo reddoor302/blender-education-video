@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""ChatGPTが生成したBlender Pythonスクリプトを実行してBlend/MP4を保存する。
+
+実行例:
+blender -b -P blender/run_generated_script.py -- --script generated/blender_script.py --preview
+"""
+import argparse
+import os
+import runpy
+import sys
+import traceback
+from pathlib import Path
+
+import bpy
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def parse_args():
+    argv = sys.argv
+    argv = argv[argv.index("--") + 1:] if "--" in argv else []
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--script", default="generated/blender_script.py")
+    parser.add_argument("--output-dir", default="output")
+    parser.add_argument("--name", default="lesson")
+    parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--resolution", default="1280x720")
+    parser.add_argument("--fps", type=int, default=30)
+    return parser.parse_args(argv)
+
+
+def project_path(value):
+    path = Path(value)
+    return path if path.is_absolute() else ROOT / path
+
+
+def main():
+    args = parse_args()
+    script_path = project_path(args.script).resolve()
+    output_dir = project_path(args.output_dir).resolve()
+    if not script_path.is_file():
+        raise FileNotFoundError("生成Pythonファイルが見つかりません: {}".format(script_path))
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        width, height = [int(x) for x in args.resolution.lower().split("x", 1)]
+    except Exception:
+        raise ValueError("--resolutionは例: 1280x720 の形式で指定してください")
+
+    os.environ["EDU_VIDEO_PROJECT_ROOT"] = str(ROOT)
+    os.environ["EDU_VIDEO_OUTPUT_DIR"] = str(output_dir)
+    sys.path.insert(0, str(ROOT / "blender" / "lib"))
+
+    # 生成コードはBlenderプロセス内で通常のPythonコードとして実行される。
+    # このラッパーはサンドボックスではない。実行前に必ずコードを確認すること。
+    print("[EDU] Script: {}".format(script_path))
+    runpy.run_path(str(script_path), run_name="__main__")
+
+    scene = bpy.context.scene
+    scene.render.resolution_x = width
+    scene.render.resolution_y = height
+    scene.render.resolution_percentage = 50 if args.preview else 100
+    scene.render.fps = args.fps
+
+    blend_path = output_dir / (args.name + ("-preview" if args.preview else "") + ".blend")
+    video_path = output_dir / (args.name + ("-preview" if args.preview else "") + ".mp4")
+    scene.render.filepath = str(video_path)
+
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
+
+    # Blender 5.x: FFmpegはimage_settings.file_formatではなくscene.render.image_settings
+    # のメディア種別とscene.render.ffmpeg側で指定する。
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.image_settings.file_format = "FFMPEG"
+    scene.render.ffmpeg.format = "MPEG4"
+    scene.render.ffmpeg.codec = "H264"
+    scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
+    scene.render.ffmpeg.audio_codec = "AAC"
+
+    print("[EDU] Rendering: {}".format(video_path))
+    bpy.ops.render.render(animation=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
+    print("[EDU] 完了")
+    print("[EDU] Blend: {}".format(blend_path))
+    print("[EDU] MP4: {}".format(video_path))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        raise
