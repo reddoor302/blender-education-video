@@ -1,0 +1,18 @@
+# Blender
+*.blend1
+*.blend@
+
+# Render output
+output/*
+!output/README.md
+*.mp4
+*.mov
+*.avi
+
+# Temporary files
+*.tmp
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
