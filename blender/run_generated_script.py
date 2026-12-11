@@ -69,10 +69,10 @@ def main():
 
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
 
-    # Blender 5.x: FFmpegはimage_settings.file_formatではなくscene.render.image_settings
-    # のメディア種別とscene.render.ffmpeg側で指定する。
+    # Blender 5.3: メディア種別をVideoに切り替え、FFmpeg設定を行う。
+    # image_settings.file_formatへFFMPEGを設定しない（画像形式の列挙値ではない）。
+    scene.render.image_settings.media_type = "VIDEO"
     scene.render.image_settings.color_mode = "RGB"
-    scene.render.image_settings.file_format = "FFMPEG"
     scene.render.ffmpeg.format = "MPEG4"
     scene.render.ffmpeg.codec = "H264"
     scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
