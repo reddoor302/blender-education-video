@@ -53,6 +53,12 @@ edu.key(cam, 1, loc=(-4, -23, 16))
 edu.key(cam, FPS * 10, loc=(0, -19, 12))
 edu.key(cam, FRAME_END, loc=(4, -23, 16))
 edu.lights()
+edu.title_card("データセンター入門", "clip_001",
+               start_frame=1, end_frame=FPS * 3, frame_end=FRAME_END)
+edu.chapter_card("第1章 施設の概要", start_frame=FPS * 3 + 1,
+                 end_frame=FPS * 15, frame_end=FRAME_END)
+edu.highlight_ring((-1.2, 0.8), radius=2.6, start_frame=FPS * 5 + 1,
+                   end_frame=FPS * 10, frame_end=FRAME_END)
 edu.captions(SUBTITLES, fps=FPS, frame_end=FRAME_END)
 edu.summary_board(
     "clip_001 まとめ\n"

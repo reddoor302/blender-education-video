@@ -25,11 +25,54 @@ import os
 import bpy
 
 # ------------------------------------------------------------
+# テーマ（themes/<name>.json）
+# ------------------------------------------------------------
+THEME = {
+    "colors": {
+        "background": [0.62, 0.80, 0.94],
+        "ground": [0.42, 0.72, 0.42],
+        "caption_board": [0.12, 0.28, 0.45],
+        "caption_text": [1.0, 1.0, 1.0],
+        "label_board": [0.97, 0.95, 0.88],
+        "label_text": [0.10, 0.10, 0.12],
+        "card_board": [0.98, 0.85, 0.35],
+        "card_text": [0.12, 0.12, 0.14],
+        "accent": [0.92, 0.38, 0.25],
+    },
+    "caption": {"board_width": 13.5, "board_height": 1.5, "text_size": 0.95},
+}
+
+
+def theme_color(key, default=(1.0, 1.0, 1.0)):
+    value = THEME.get("colors", {}).get(key, default)
+    return tuple(value[:3])
+
+
+def load_theme(name="lowpoly_edu"):
+    """themes/<name>.json を読み込んで標準ビジュアルを適用する。"""
+    import json
+    path = os.path.join(_project_root(), "themes", name + ".json")
+    with open(path, encoding="utf-8") as f:
+        loaded = json.load(f)
+    THEME["colors"].update(loaded.get("colors", {}))
+    THEME["caption"].update(loaded.get("caption", {}))
+    THEME["name"] = loaded.get("name", name)
+    return THEME
+
+
+# ------------------------------------------------------------
 # シーン初期化
 # ------------------------------------------------------------
 
 def setup_scene(fps=30, frame_end=300, resolution=(1280, 720),
-                background=(0.62, 0.80, 0.94, 1.0)):
+                background=None, theme="lowpoly_edu"):
+    if theme:
+        try:
+            load_theme(theme)
+        except Exception:
+            pass  # テーマが無くても既定色で続行する
+    if background is None:
+        background = (*theme_color("background"), 1.0)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
     for block in (bpy.data.meshes, bpy.data.curves, bpy.data.cameras,
@@ -176,6 +219,16 @@ def text_obj(name, body, loc, size, material, parent=None, rot_x_deg=65):
         obj.data.materials.append(material)
     if parent is not None:
         obj.parent = parent
+    # 文字の影が板に落ちて二重に見えるのを防ぐ
+    try:
+        obj.visible_shadow = False
+    except Exception:
+        pass
+    if material is not None:
+        try:
+            material.shadow_method = "NONE"
+        except Exception:
+            pass
     return obj
 
 
@@ -229,8 +282,9 @@ def bend_while_working(worker, start_frame, end_frame, angle_deg=24):
 # 標準パーツ
 # ------------------------------------------------------------
 
-def ground(color=(0.42, 0.72, 0.42), size=(38, 24)):
-    return box("Ground", (0, 0, -0.25), (size[0], size[1], 0.5), mat("ground", color))
+def ground(color=None, size=(38, 24)):
+    return box("Ground", (0, 0, -0.25), (size[0], size[1], 0.5),
+               mat("ground", color or theme_color("ground")))
 
 
 def tree(name, loc, scale=1.0):
@@ -298,7 +352,7 @@ def label(name, body, loc, size=0.6, board=True):
     if board:
         width = max(1.6, len(body) * size * 0.95)
         box("LabelBoard", (0, 0.06, 0), (width, 0.1, size * 1.7),
-            mat("label_board", (0.97, 0.95, 0.88)), parent=root,
+            mat("label_board", theme_color("label_board")), parent=root,
             rot=(math.radians(-25), 0, 0))
     text_obj("LabelText", body, (0, -0.08, 0), size,
              mat("text_dark", (0.10, 0.10, 0.12)), parent=root)
@@ -312,9 +366,9 @@ def captions(items, fps=30, frame_end=None):
     シーン中央を覆って人物や設備が隠れてしまう。
     """
     board = box("CaptionBoard", (0, -8.2, 1.55), (13.5, 0.18, 1.5),
-                mat("caption_board", (0.12, 0.28, 0.45), roughness=0.5),
+                mat("caption_board", theme_color("caption_board"), roughness=0.5),
                 rot=(math.radians(-25), 0, 0))
-    white = mat("text_white", (1.0, 1.0, 1.0), roughness=0.4)
+    white = mat("text_white", theme_color("caption_text"), roughness=0.4)
     for start, end, body in items:
         cap = text_obj("Caption", body, (0, -8.48, 1.6), 0.95, white)
         show_between(cap, int(start * fps) + 1, int(end * fps), frame_end=frame_end)
@@ -458,3 +512,118 @@ def load_asset(asset_id, loc=(0, 0, 0), scale=1.0, rot_z_deg=0, name=None):
         if obj.parent is None:
             obj.parent = root_obj
     return root_obj
+
+
+# ------------------------------------------------------------
+# 表示コンポーネント（タイトル・章カード・比較・手順・強調）
+# ------------------------------------------------------------
+
+def title_card(title, subtitle="", start_frame=1, end_frame=90, frame_end=None):
+    """冒頭のタイトルカード（中央の大きな板）。"""
+    root = empty("TitleCard", (0, -3.5, 4.2))
+    box("TitleBoard", (0, 0.1, 0), (9.5, 0.18, 3.6),
+        mat("card_board", theme_color("card_board")), parent=root,
+        rot=(math.radians(-25), 0, 0))
+    text_obj("TitleText", title, (0, -0.45, 0.45), 1.35,
+             mat("card_text", theme_color("card_text")), parent=root)
+    if subtitle:
+        text_obj("TitleSub", subtitle, (0, -0.45, -0.85), 0.75,
+                 mat("card_text", theme_color("card_text")), parent=root)
+    show_between(root, start_frame, end_frame, frame_end=frame_end)
+    return root
+
+
+def chapter_card(body, start_frame=1, end_frame=None, frame_end=None):
+    """右上の年代・章・テーマカード。"""
+    root = empty("ChapterCard", (4.4, -6.0, 6.1))
+    width = max(3.2, len(body) * 0.52)
+    box("ChapterBoard", (0, 0.08, 0), (width, 0.14, 1.25),
+        mat("card_board", theme_color("card_board")), parent=root,
+        rot=(math.radians(-25), 0, 0))
+    text_obj("ChapterText", body, (0, -0.4, 0), 0.66,
+             mat("card_text", theme_color("card_text")), parent=root)
+    if end_frame is not None:
+        show_between(root, start_frame, end_frame, frame_end=frame_end)
+    return root
+
+
+def info_card(title, lines, loc=(0, -3.0, 3.8), start_frame=1,
+              end_frame=None, frame_end=None):
+    """情報カード（見出し＋箇条書き）。"""
+    root = empty("InfoCard", loc)
+    height = 1.5 + len(lines) * 0.85
+    box("InfoCardBoard", (0, 0.1, 0), (11.0, 0.16, height),
+        mat("label_board", theme_color("label_board")), parent=root,
+        rot=(math.radians(-25), 0, 0))
+    body = title + "\n" + "\n".join("・" + line for line in lines)
+    text_obj("InfoCardText", body, (0, -0.45, 0), 0.78,
+             mat("label_text", theme_color("label_text")), parent=root)
+    if end_frame is not None:
+        show_between(root, start_frame, end_frame, frame_end=frame_end)
+    return root
+
+
+def comparison_card(left_title, left_lines, right_title, right_lines,
+                    start_frame=1, end_frame=None, frame_end=None):
+    """左右比較カード。"""
+    root = empty("ComparisonCard", (0, -3.2, 3.9))
+    for x, title, lines, color in [
+            (-3.4, left_title, left_lines, (0.35, 0.60, 0.90)),
+            (3.4, right_title, right_lines, (0.92, 0.55, 0.30))]:
+        box("CompareBoard", (x, 0.1, 0), (6.2, 0.16, 4.4),
+            mat("compare_" + title, color), parent=root,
+            rot=(math.radians(-25), 0, 0))
+        body = title + "\n" + "\n".join(lines)
+        text_obj("CompareText", body, (x, -0.45, 0), 0.72,
+                 mat("text_white", theme_color("caption_text")), parent=root)
+    if end_frame is not None:
+        show_between(root, start_frame, end_frame, frame_end=frame_end)
+    return root
+
+
+def step_cards(steps, active_index=0, loc=(0, -5.5, 5.6)):
+    """手順カード列。active_index の手順だけ強調色にする。"""
+    root = empty("StepCards", loc)
+    count = len(steps)
+    for i, step in enumerate(steps):
+        x = (i - (count - 1) / 2) * 4.3
+        color = theme_color("accent") if i == active_index else (0.80, 0.84, 0.88)
+        box("StepBoard", (x, 0.08, 0), (3.9, 0.14, 1.5),
+            mat("step_{}".format(i), color), parent=root,
+            rot=(math.radians(-25), 0, 0))
+        text_obj("StepText", "{}. {}".format(i + 1, step), (x, -0.4, 0), 0.58,
+                 mat("text_white", theme_color("caption_text")), parent=root)
+    return root
+
+
+def highlight_ring(loc, radius=1.4, start_frame=1, end_frame=None, frame_end=None):
+    """説明対象を囲む強調リング（地面に置く円環）。"""
+    bpy.ops.mesh.primitive_torus_add(
+        major_radius=radius, minor_radius=0.09,
+        major_segments=36, minor_segments=8,
+        location=(loc[0], loc[1], 0.12))
+    ring = bpy.context.active_object
+    ring.name = "HighlightRing"
+    ring.data.materials.append(mat("accent", theme_color("accent")))
+    if end_frame is not None:
+        show_between(ring, start_frame, end_frame, frame_end=frame_end)
+    return ring
+
+
+def arrow(from_loc, to_loc, start_frame=1, end_frame=None, frame_end=None):
+    """2点間を結ぶ矢印（円柱＋円錐）。"""
+    import mathutils
+    a = mathutils.Vector(from_loc)
+    b = mathutils.Vector(to_loc)
+    direction = b - a
+    length = direction.length
+    root = empty("Arrow", tuple((a + b) / 2))
+    shaft = cylinder("ArrowShaft", (0, 0, 0), 0.09, max(0.1, length - 0.55),
+                     mat("accent", theme_color("accent")), parent=root)
+    head = cone("ArrowHead", (0, 0, length / 2 - 0.28), 0.30, 0.6,
+                mat("accent", theme_color("accent")), parent=root)
+    quat = direction.to_track_quat("Z", "Y")
+    root.rotation_euler = quat.to_euler()
+    if end_frame is not None:
+        show_between(root, start_frame, end_frame, frame_end=frame_end)
+    return root

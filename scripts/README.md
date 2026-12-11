@@ -11,6 +11,8 @@
 
 - `asset_catalog.py`：素材カタログの検証・一覧・登録と、素材ファイルの不足確認を行います。
 
+- `quality_check.py`：マニフェスト・字幕・生成コードの安全性・素材ライセンスをまとめて検査します。
+
 台本・字幕・シーン計画などの制作データは `script/`、ChatGPTが生成したクリップ別Blender Pythonコードは `generated/clips/` に保存します。
 
 実行方法は `docs/text_ingest_guide.md` と `docs/chunk_analysis_guide.md` を参照してください。

@@ -125,3 +125,14 @@ class TestAssetCatalog(unittest.TestCase):
             asset_catalog.load_catalog()["assets"][0],
             id="x", license="REPLACE_WITH_LICENSE")]}
         self.assertTrue(asset_catalog.validate(catalog))
+
+
+import quality_check
+
+
+class TestQualityCheck(unittest.TestCase):
+    def test_extract_subtitles(self):
+        subs = quality_check.extract_subtitles_from_code(
+            ROOT / "generated" / "clips" / "clip_001.py")
+        self.assertEqual(len(subs), 4)
+        self.assertEqual(subs[0][2], "データセンターとは何でしょうか")
