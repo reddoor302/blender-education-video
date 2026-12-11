@@ -194,3 +194,27 @@ class TestVerifyFinal(unittest.TestCase):
             path.write_text(
                 "1\n00:02:56,000 --> 00:03:00,000\n字幕\n", encoding="utf-8")
             self.assertEqual(verify_final.srt_last_end(path), 180.0)
+
+
+import job_schema
+
+
+class TestJobSchema(unittest.TestCase):
+    def test_example_posting_is_valid(self):
+        data = json.loads(
+            (ROOT / "input" / "job_posting.json").read_text(encoding="utf-8"))
+        self.assertEqual(job_schema.validate(data), [])
+
+    def test_fact_requires_source(self):
+        data = json.loads(
+            (ROOT / "input" / "job_posting.json").read_text(encoding="utf-8"))
+        data["steps"][0]["source"] = ""
+        problems = job_schema.validate(data)
+        self.assertTrue(any("source" in p for p in problems))
+
+    def test_step_order_must_be_sequential(self):
+        data = json.loads(
+            (ROOT / "input" / "job_posting.json").read_text(encoding="utf-8"))
+        data["steps"][1]["order"] = 5
+        problems = job_schema.validate(data)
+        self.assertTrue(any("order" in p for p in problems))

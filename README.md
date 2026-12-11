@@ -20,6 +20,15 @@
 - **素材**：自作素材・利用条件を確認した無料素材・AI生成素材。素材本体はローカル管理し、カタログとライセンス情報を管理
 - **成果物**：クリップごとの .blend/.mp4/.srt と、結合済みの最終MP4/SRT
 
+## 求人文章から作る場合
+
+求人文章はまず中間JSONに構造化します。`ai_prompts/04_job_analysis.md` の
+プロンプトで `input/source.txt` を `input/job_posting.json` に変換し、
+`python scripts/job_schema.py input/job_posting.json` で検証します。
+各項目は原文の該当箇所（`source`）と、明記事実か推測か（`kind`）を持ちます。
+原文にない作業は追加せず、分からない点は `unknowns` に残します。
+検証に合格したJSONを人が確認・修正してから、台本・シーン設計へ進みます。
+
 ## 使い方
 
 ### 1. 動作環境を準備する
