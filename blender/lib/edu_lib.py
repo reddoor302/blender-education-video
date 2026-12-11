@@ -1,0 +1,371 @@
+# -*- coding: utf-8 -*-
+"""Blender共通ライブラリ（ローポリ教育動画用）。
+
+ChatGPTが生成するクリップ別スクリプトから import して使う。
+blender/run_generated_script.py が blender/lib を sys.path に追加する。
+
+使い方:
+    import edu_lib as edu
+    edu.setup_scene(fps=30, frame_end=300)
+    edu.ground()
+    worker = edu.person("Worker", shirt=(0.85, 0.3, 0.25))
+    edu.key(worker, 1, loc=(-4, 0, 0))
+    edu.key(worker, 120, loc=(4, 0, 0))
+    edu.captions([(0, 4, "字幕1"), (4, 8, "字幕2")], fps=30)
+
+注意:
+- テロップ（字幕バー）は画面下部に置く。高い位置に置くと
+  シーン中央を覆って人物や設備が隠れてしまう。
+- Action.fcurves などバージョンで変わるAPIには触れない。
+- レンダリングエンジンは自動判定する（Eevee系を優先）。
+"""
+import math
+import os
+
+import bpy
+
+# ------------------------------------------------------------
+# シーン初期化
+# ------------------------------------------------------------
+
+def setup_scene(fps=30, frame_end=300, resolution=(1280, 720),
+                background=(0.62, 0.80, 0.94, 1.0)):
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete(use_global=False)
+    for block in (bpy.data.meshes, bpy.data.curves, bpy.data.cameras,
+                  bpy.data.lights, bpy.data.materials):
+        for item in list(block):
+            if item.users == 0:
+                block.remove(item)
+    scene = bpy.context.scene
+    engines = bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys()
+    if "BLENDER_EEVEE_NEXT" in engines:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    elif "BLENDER_EEVEE" in engines:
+        scene.render.engine = "BLENDER_EEVEE"
+    else:
+        scene.render.engine = "BLENDER_WORKBENCH"
+    scene.render.resolution_x, scene.render.resolution_y = resolution
+    scene.render.resolution_percentage = 100
+    scene.render.fps = fps
+    scene.frame_start = 1
+    scene.frame_end = frame_end
+    try:
+        scene.eevee.taa_render_samples = 32
+    except Exception:
+        pass
+    world = bpy.data.worlds.new("World") if not bpy.data.worlds else bpy.data.worlds[0]
+    scene.world = world
+    world.use_nodes = True
+    bg = world.node_tree.nodes.get("Background")
+    if bg:
+        bg.inputs[0].default_value = background
+        bg.inputs[1].default_value = 0.7
+    _materials.clear()
+    return scene
+
+
+# ------------------------------------------------------------
+# 日本語フォント
+# ------------------------------------------------------------
+_FONT_CANDIDATES = [
+    "/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc",
+    "/System/Library/Fonts/Hiragino Sans GB.ttc",
+    "C:\\Windows\\Fonts\\YuGothB.ttc",
+    "C:\\Windows\\Fonts\\meiryob.ttc",
+    "C:\\Windows\\Fonts\\msgothic.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+]
+_font = None
+_font_searched = False
+
+
+def jp_font():
+    global _font, _font_searched
+    if not _font_searched:
+        _font_searched = True
+        for path in _FONT_CANDIDATES:
+            if os.path.exists(path):
+                try:
+                    _font = bpy.data.fonts.load(path)
+                    break
+                except Exception:
+                    pass
+    return _font
+
+
+# ------------------------------------------------------------
+# 基本形状
+# ------------------------------------------------------------
+_materials = {}
+
+
+def mat(name, color, roughness=0.8):
+    if name in _materials:
+        return _materials[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    bsdf = m.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+        bsdf.inputs["Roughness"].default_value = roughness
+    _materials[name] = m
+    return m
+
+
+def _finish(obj, material=None, parent=None, name=None):
+    if name:
+        obj.name = name
+    if material is not None and hasattr(obj.data, "materials"):
+        obj.data.materials.append(material)
+    if parent is not None:
+        obj.parent = parent
+    return obj
+
+
+def box(name, loc, scale, material, parent=None, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
+    obj = bpy.context.active_object
+    obj.scale = scale
+    return _finish(obj, material, parent, name)
+
+
+def cylinder(name, loc, radius, depth, material, parent=None, rot=(0, 0, 0), vertices=12):
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=vertices, radius=radius, depth=depth, location=loc, rotation=rot)
+    return _finish(bpy.context.active_object, material, parent, name)
+
+
+def sphere(name, loc, radius, material, parent=None, scale=(1, 1, 1)):
+    bpy.ops.mesh.primitive_uv_sphere_add(
+        segments=16, ring_count=10, radius=radius, location=loc)
+    obj = bpy.context.active_object
+    obj.scale = scale
+    return _finish(obj, material, parent, name)
+
+
+def cone(name, loc, radius, depth, material, parent=None, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cone_add(
+        vertices=12, radius1=radius, radius2=0.0, depth=depth,
+        location=loc, rotation=rot)
+    return _finish(bpy.context.active_object, material, parent, name)
+
+
+def empty(name, loc=(0, 0, 0)):
+    bpy.ops.object.empty_add(type="PLAIN_AXES", location=loc)
+    obj = bpy.context.active_object
+    obj.name = name
+    obj.empty_display_size = 0.3
+    return obj
+
+
+def text_obj(name, body, loc, size, material, parent=None, rot_x_deg=65):
+    bpy.ops.object.text_add(location=loc, rotation=(math.radians(rot_x_deg), 0, 0))
+    obj = bpy.context.active_object
+    obj.name = name
+    obj.data.body = body
+    obj.data.size = size
+    obj.data.align_x = "CENTER"
+    obj.data.align_y = "CENTER"
+    obj.data.extrude = 0.02
+    font = jp_font()
+    if font is not None:
+        obj.data.font = font
+    if material is not None:
+        obj.data.materials.append(material)
+    if parent is not None:
+        obj.parent = parent
+    return obj
+
+
+# ------------------------------------------------------------
+# アニメーション補助
+# ------------------------------------------------------------
+
+def key(obj, frame, loc=None, rot=None, scale=None):
+    if loc is not None:
+        obj.location = loc
+        obj.keyframe_insert(data_path="location", frame=frame)
+    if rot is not None:
+        obj.rotation_euler = rot
+        obj.keyframe_insert(data_path="rotation_euler", frame=frame)
+    if scale is not None:
+        obj.scale = scale
+        obj.keyframe_insert(data_path="scale", frame=frame)
+
+
+def key_visible(obj, frame, visible):
+    obj.hide_render = not visible
+    obj.hide_viewport = not visible
+    obj.keyframe_insert(data_path="hide_render", frame=max(1, frame))
+    obj.keyframe_insert(data_path="hide_viewport", frame=max(1, frame))
+
+
+def show_between(obj, start_frame, end_frame, frame_end=None):
+    """start_frame～end_frame の間だけ表示する（子オブジェクト含む）。"""
+    parts = [obj] + list(obj.children_recursive)
+    for part in parts:
+        key_visible(part, 1, start_frame == 1)
+        if start_frame > 1:
+            key_visible(part, start_frame - 1, False)
+            key_visible(part, start_frame, True)
+        if frame_end is None or end_frame < frame_end:
+            key_visible(part, end_frame, True)
+            key_visible(part, end_frame + 1, False)
+
+
+def bend_while_working(worker, start_frame, end_frame, angle_deg=24):
+    """作業中に前かがみを繰り返す。"""
+    f = start_frame
+    while f <= end_frame:
+        angle = math.radians(angle_deg) if (f // 12) % 2 == 0 else math.radians(6)
+        key(worker, f, rot=(angle, 0, 0))
+        f += 12
+    key(worker, end_frame + 8, rot=(0, 0, 0))
+
+
+# ------------------------------------------------------------
+# 標準パーツ
+# ------------------------------------------------------------
+
+def ground(color=(0.42, 0.72, 0.42), size=(38, 24)):
+    return box("Ground", (0, 0, -0.25), (size[0], size[1], 0.5), mat("ground", color))
+
+
+def tree(name, loc, scale=1.0):
+    root = empty(name, loc)
+    cylinder("Trunk", (0, 0, 0.8 * scale), 0.22 * scale, 1.6 * scale,
+             mat("wood", (0.60, 0.42, 0.25)), parent=root)
+    cone("Leaves", (0, 0, 2.6 * scale), 1.25 * scale, 2.6 * scale,
+         mat("leaf", (0.20, 0.58, 0.28)), parent=root)
+    return root
+
+
+def building(name, loc, size=(6, 3.4, 4.4), sign_text=None,
+             body_color=(0.86, 0.84, 0.80), roof_color=(0.55, 0.34, 0.28)):
+    root = empty(name, loc)
+    w, d, h = size
+    box("Body", (0, 0, h / 2), (w, d, h), mat(name + "_body", body_color), parent=root)
+    box("Roof", (0, 0, h + 0.22), (w + 0.5, d + 0.5, 0.45),
+        mat(name + "_roof", roof_color), parent=root)
+    glass = mat("glass", (0.42, 0.66, 0.86), roughness=0.25)
+    cols = max(2, int(w // 1.6))
+    rows = max(2, int(h // 1.5))
+    for ix in range(cols):
+        for iz in range(rows):
+            x = -w / 2 + (ix + 0.5) * (w / cols)
+            box("Window", (x, -d / 2 - 0.05, 0.9 + iz * 1.45),
+                (0.9, 0.08, 0.95), glass, parent=root)
+    if sign_text:
+        box("SignBoard", (0, -d / 2 - 0.08, h - 0.55), (w * 0.85, 0.12, 0.95),
+            mat("sign", (0.96, 0.86, 0.32)), parent=root)
+        text_obj("SignText", sign_text, (0, -d / 2 - 0.28, h - 0.55), 0.58,
+                 mat("text_dark", (0.10, 0.10, 0.12)), parent=root)
+    return root
+
+
+def person(name, shirt=(0.85, 0.30, 0.25), pants=(0.25, 0.30, 0.45),
+           hat=True, skin=(0.96, 0.76, 0.60)):
+    """簡単な人型モデル（球・円柱・直方体）。原点が足元。"""
+    root = empty(name, (0, 0, 0))
+    shirt_m = mat(name + "_shirt", shirt)
+    pants_m = mat(name + "_pants", pants)
+    skin_m = mat("skin", skin)
+    black = mat("black", (0.08, 0.08, 0.08))
+    cylinder("LegL", (-0.17, 0, 0.45), 0.13, 0.9, pants_m, parent=root)
+    cylinder("LegR", (0.17, 0, 0.45), 0.13, 0.9, pants_m, parent=root)
+    box("ShoeL", (-0.17, -0.10, 0.07), (0.26, 0.44, 0.14), black, parent=root)
+    box("ShoeR", (0.17, -0.10, 0.07), (0.26, 0.44, 0.14), black, parent=root)
+    cylinder("Torso", (0, 0, 1.28), 0.34, 0.85, shirt_m, parent=root)
+    cylinder("ArmL", (-0.48, -0.16, 1.22), 0.10, 0.78, shirt_m, parent=root,
+             rot=(math.radians(38), 0, math.radians(14)))
+    cylinder("ArmR", (0.48, -0.16, 1.22), 0.10, 0.78, shirt_m, parent=root,
+             rot=(math.radians(38), 0, math.radians(-14)))
+    sphere("HandL", (-0.58, -0.42, 0.92), 0.11, skin_m, parent=root)
+    sphere("HandR", (0.58, -0.42, 0.92), 0.11, skin_m, parent=root)
+    sphere("Head", (0, 0, 1.98), 0.30, skin_m, parent=root)
+    if hat:
+        hat_m = mat("hat", (0.92, 0.82, 0.55))
+        cylinder("HatBrim", (0, 0, 2.20), 0.46, 0.07, hat_m, parent=root)
+        sphere("HatTop", (0, 0, 2.28), 0.30, hat_m, parent=root, scale=(1, 1, 0.62))
+    return root
+
+
+def label(name, body, loc, size=0.6, board=True):
+    """説明ラベル（明るい板＋文字）。"""
+    root = empty(name, loc)
+    if board:
+        width = max(1.6, len(body) * size * 0.95)
+        box("LabelBoard", (0, 0.06, 0), (width, 0.1, size * 1.7),
+            mat("label_board", (0.97, 0.95, 0.88)), parent=root,
+            rot=(math.radians(-25), 0, 0))
+    text_obj("LabelText", body, (0, -0.08, 0), size,
+             mat("text_dark", (0.10, 0.10, 0.12)), parent=root)
+    return root
+
+
+def captions(items, fps=30, frame_end=None):
+    """画面下部の字幕バー。items は (開始秒, 終了秒, 本文) のリスト。
+
+    字幕バーは手前・低い位置に置くこと。高い位置に置くと
+    シーン中央を覆って人物や設備が隠れてしまう。
+    """
+    board = box("CaptionBoard", (0, -9.5, 2.65), (17.5, 0.18, 2.1),
+                mat("caption_board", (0.12, 0.28, 0.45), roughness=0.5),
+                rot=(math.radians(-25), 0, 0))
+    white = mat("text_white", (1.0, 1.0, 1.0), roughness=0.4)
+    for start, end, body in items:
+        cap = text_obj("Caption", body, (0, -9.78, 2.7), 0.82, white)
+        show_between(cap, int(start * fps) + 1, int(end * fps), frame_end=frame_end)
+    return board
+
+
+def summary_board(body, start_frame, frame_end):
+    """最後のまとめボード。"""
+    board = box("InfoBoard", (0, -2.5, 3.6), (15.5, 0.2, 6.4),
+                mat("white", (0.97, 0.97, 0.97)), rot=(math.radians(-25), 0, 0))
+    text = text_obj("InfoText", body, (0, -2.88, 3.65), 0.86,
+                    mat("text_dark", (0.10, 0.10, 0.12)))
+    show_between(board, start_frame, frame_end, frame_end=frame_end)
+    show_between(text, start_frame, frame_end, frame_end=frame_end)
+    return board
+
+
+# ------------------------------------------------------------
+# カメラ・ライト
+# ------------------------------------------------------------
+CAMERA_PRESETS = {
+    "overview": (0, -23, 16),      # 斜め俯瞰（標準）
+    "front": (0, -20, 7),          # 正面
+    "close": (0, -13, 6),          # クローズアップ
+    "top": (0, -8, 24),            # 真上寄り
+}
+
+
+def camera(preset="overview", target_loc=(0, 0.3, 1.0), lens=34):
+    target = empty("CameraTarget", target_loc)
+    bpy.ops.object.camera_add(location=CAMERA_PRESETS.get(preset, CAMERA_PRESETS["overview"]))
+    cam = bpy.context.active_object
+    cam.name = "Camera"
+    cam.data.lens = lens
+    con = cam.constraints.new(type="TRACK_TO")
+    con.target = target
+    con.track_axis = "TRACK_NEGATIVE_Z"
+    con.up_axis = "UP_Y"
+    bpy.context.scene.camera = cam
+    return cam
+
+
+def lights(sun_energy=3.0):
+    bpy.ops.object.light_add(type="SUN", location=(8, -6, 18))
+    sun = bpy.context.active_object
+    sun.data.energy = sun_energy
+    sun.rotation_euler = (math.radians(48), 0, math.radians(35))
+    bpy.ops.object.light_add(type="AREA", location=(0, -10, 14))
+    fill = bpy.context.active_object
+    fill.data.energy = 600
+    fill.data.shape = "DISK"
+    fill.data.size = 13
+    fill.rotation_euler = (math.radians(55), 0, 0)
+    return sun

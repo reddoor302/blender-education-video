@@ -5,6 +5,10 @@
 # Render output
 output/*
 !output/README.md
+!output/final/
+output/final/*
+!output/final/README.md
+!output/final/manifest.json
 *.mp4
 *.mov
 *.avi

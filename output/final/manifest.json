@@ -1,0 +1,32 @@
+{
+  "project": "サンプル教材",
+  "fps": 30,
+  "clips": [
+    {
+      "clip_id": "clip_001",
+      "title": "導入",
+      "script": "script/clips/clip_001.md",
+      "blender_script": "generated/clips/clip_001.py",
+      "subtitles": "script/subtitles/clip_001.json",
+      "video": "output/clips/clip_001/clip_001.mp4",
+      "srt": "output/clips/clip_001/clip_001.srt",
+      "duration_seconds": 20.0,
+      "depends_on": [],
+      "status": "planned"
+    },
+    {
+      "clip_id": "clip_002",
+      "title": "本編",
+      "script": "script/clips/clip_002.md",
+      "blender_script": "generated/clips/clip_002.py",
+      "subtitles": "script/subtitles/clip_002.json",
+      "video": "output/clips/clip_002/clip_002.mp4",
+      "srt": "output/clips/clip_002/clip_002.srt",
+      "duration_seconds": 30.0,
+      "depends_on": [
+        "clip_001"
+      ],
+      "status": "planned"
+    }
+  ]
+}

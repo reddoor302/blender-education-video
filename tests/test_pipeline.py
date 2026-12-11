@@ -1,0 +1,111 @@
+# -*- coding: utf-8 -*-
+"""補助スクリプトのテスト（標準ライブラリのみ）。
+
+実行: python -m unittest discover -s tests
+"""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import clip_manifest
+import make_subtitles
+
+
+def sample_manifest():
+    return {"project": "test", "fps": 30, "clips": [
+        dict(clip_manifest.clip_entry(1), duration_seconds=10.0),
+        dict(clip_manifest.clip_entry(2), duration_seconds=20.0,
+             depends_on=["clip_001"]),
+    ]}
+
+
+class TestManifest(unittest.TestCase):
+    def test_valid(self):
+        self.assertEqual(clip_manifest.validate(sample_manifest()), [])
+
+    def test_duplicate_and_missing_dep(self):
+        m = sample_manifest()
+        m["clips"][1]["clip_id"] = "clip_001"
+        m["clips"][1]["depends_on"] = ["clip_999"]
+        problems = clip_manifest.validate(m)
+        self.assertTrue(any("重複" in p for p in problems))
+        self.assertTrue(any("存在しません" in p for p in problems))
+
+    def test_cycle(self):
+        m = sample_manifest()
+        m["clips"][0]["depends_on"] = ["clip_002"]
+        self.assertTrue(any("循環" in p for p in clip_manifest.validate(m)))
+
+    def test_offsets(self):
+        self.assertEqual(
+            clip_manifest.cumulative_offsets(sample_manifest()), [0.0, 10.0])
+
+
+class TestSubtitles(unittest.TestCase):
+    def test_srt_time(self):
+        self.assertEqual(make_subtitles.srt_time(3661.5), "01:01:01,500")
+
+    def test_overlap_detected(self):
+        subs = [{"start_time": 0, "end_time": 5, "text": "a"},
+                {"start_time": 4, "end_time": 8, "text": "b"}]
+        self.assertTrue(make_subtitles.validate_subtitles(subs))
+
+    def test_to_srt_offset(self):
+        subs = [{"start_time": 0, "end_time": 4, "text": "こんにちは"}]
+        srt, next_index = make_subtitles.to_srt(subs, offset=10.0)
+        self.assertIn("00:00:10,000 --> 00:00:14,000", srt)
+        self.assertEqual(next_index, 2)
+
+    def test_merge_from_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            # ROOT相対パスを使うため、一時的にROOTを差し替える
+            orig_root = make_subtitles.ROOT
+            make_subtitles.ROOT = tmp
+            try:
+                (tmp / "script" / "subtitles").mkdir(parents=True)
+                for i, text in enumerate(["最初", "次"], 1):
+                    data = {"clip_id": "clip_{:03d}".format(i), "subtitles": [
+                        {"start_time": 0, "end_time": 3, "text": text}]}
+                    (tmp / "script" / "subtitles" /
+                     "clip_{:03d}.json".format(i)).write_text(
+                        json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                manifest_path = tmp / "manifest.json"
+                manifest_path.write_text(
+                    json.dumps(sample_manifest(), ensure_ascii=False),
+                    encoding="utf-8")
+                srt = make_subtitles.merge_from_manifest(manifest_path)
+            finally:
+                make_subtitles.ROOT = orig_root
+            self.assertIn("00:00:00,000 --> 00:00:03,000", srt)
+            # 2本目は1本目の尺10秒ぶんずれる
+            self.assertIn("00:00:10,000 --> 00:00:13,000", srt)
+
+
+class TestCliDryRun(unittest.TestCase):
+    def test_join_dry_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest_path = Path(tmp) / "manifest.json"
+            manifest_path.write_text(
+                json.dumps(sample_manifest(), ensure_ascii=False), encoding="utf-8")
+            # 字幕ファイルが無いとdry-runでも失敗するので用意する
+            for i in (1, 2):
+                p = ROOT / "script" / "subtitles" / "clip_{:03d}.json".format(i)
+                if not p.exists():
+                    self.skipTest("字幕サンプルが無いためスキップ")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "join_clips.py"),
+                 "--manifest", str(manifest_path), "--dry-run"],
+                capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("clip_001", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
