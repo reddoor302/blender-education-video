@@ -6,6 +6,14 @@ import edu_lib as edu
 FPS = 30
 FRAME_END = FPS * 30
 
+SUBTITLES = [
+    (0, 5, "袋詰めと送り状の貼り付けが\n終わった商品を運びます。"),
+    (5, 12, "商品をカゴ台車に積みます。"),
+    (12, 22, "商品を順番に積み重ねます。"),
+    (22, 27, "商品をカゴ台車にまとめます。"),
+    (27, 30, "この作業を繰り返します。")
+]
+
 edu.setup_scene(fps=FPS, frame_end=FRAME_END)
 edu.ground(size=(30, 22))
 
@@ -104,15 +112,9 @@ edu.label(
 )
 
 # 字幕
-edu.captions([
-    (0, 5, "袋詰めと送り状の貼り付けが終わった商品を運びます。"),
-    (5, 12, "商品をカゴ台車に積みます。"),
-    (12, 22, "商品を順番に積み重ねます。"),
-    (22, 27, "商品をカゴ台車にまとめます。"),
-    (27, 30, "この作業を繰り返します。")
-])
+edu.captions(SUBTITLES, fps=FPS, frame_end=FRAME_END)
 
 edu.camera("front", target_loc=(0, 0, 1.6), lens=38)
-edu.lights(sun_energy=3.0)
+edu.lights()
 
 print("[EDU] シーン5：商品をカゴ台車に積む")

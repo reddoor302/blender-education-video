@@ -114,10 +114,15 @@ AIの要約だけで手順を確定せず、重要な作業条件や安全上の
 
 確定した台本・シーン設計・必要な素材情報をAIに渡し、`ai_prompts/02_blender_python_generation.md` の指示に沿ってBlender Pythonコードを生成します。
 
-生成コードは次の場所にUTF-8で保存します。
+生成コードはクリップごとにUTF-8で保存します。字幕は
+`SUBTITLES = [(開始秒, 終了秒, "本文"), ...]` の形でコード内に持ち、
+同じ内容を `script/subtitles/clip_001.json` にも保存します。
+クリップの順番・尺・依存関係は `output/final/manifest.json` で管理します。
 
 ```text
-generated/blender_script.py
+generated/clips/clip_001.py
+generated/clips/clip_002.py
+...
 ```
 
 **実行前に必ずコードを確認してください。** ファイル操作、外部コマンド、ネットワーク通信など、意図しない処理が含まれていないか確認します。
@@ -127,23 +132,28 @@ generated/blender_script.py
 PowerShellでプロジェクトのルートフォルダを開き、次を実行します。
 
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P blender/run_generated_script.py -- --script generated/blender_script.py --preview
+python .\scripts\quality_check.py
+python .\scripts\render_clip.py clip_001 --preview --blender "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 ```
 
-プレビューでは解像度を50%にしてレンダリングします。出力先は `output/` です。標準設定では、次のファイルが作成されます。
+プレビューでは解像度を50%にしてレンダリングします。出力先は
+`output/clips/clip_001/` で、次のファイルが作成されます。
 
 ```text
-output/
-  lesson-preview.blend
-  lesson-preview.mp4
+output/clips/clip_001/
+  clip_001-preview.blend
+  clip_001-preview.mp4
   render.log
   render_log.json
 ```
 
+レンダリングに失敗した場合は、エラー解析と再生成用プロンプト
+（`regenerate_prompt.md`）が自動で作成されます。
+
 MP4をWindowsの動画プレイヤーで再生し、作業の順番・人物や道具の動き・字幕・カメラ位置などを確認します。Blender画面で確認する場合は、次のように.blendファイルを開きます。
 
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" output/lesson-preview.blend
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" output/clips/clip_001/clip_001-preview.blend
 ```
 
 ### 9. 修正して本番レンダリングする
@@ -153,14 +163,22 @@ MP4をWindowsの動画プレイヤーで再生し、作業の順番・人物や�
 内容を確認できたら、`--preview` を外して本番レンダリングします。
 
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P blender/run_generated_script.py -- --script generated/blender_script.py --output-dir output/clips --name clip_001
+python .\scripts\render_clip.py clip_001 --blender "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 ```
 
 本番出力は `output/clips/` に保存されます。長い動画は、全体を一度に作るのではなく、クリップごとにコード生成・確認・レンダリングを繰り返します。
 
 ### 10. クリップを結合して完成動画にする
 
-すべてのクリップの映像・音声・字幕を確認した後、クリップの順番に従って結合します。長編動画の制作・字幕時刻の統合・品質確認については、[長文動画制作仕様](docs/long_document_pipeline.md) を参照してください。
+すべてのクリップの映像・音声・字幕を確認した後、マニフェストの順番で結合します。
+
+```powershell
+python .\scripts\join_clips.py --dry-run
+python .\scripts\join_clips.py
+```
+
+最終動画と時刻補正済み字幕が `output/final/final.mp4` / `final.srt` に出力されます。
+長編動画の制作・品質確認については、[長文動画制作仕様](docs/long_document_pipeline.md) を参照してください。
 
 ## 主要フォルダ
 

@@ -132,10 +132,14 @@ import quality_check
 
 class TestQualityCheck(unittest.TestCase):
     def test_extract_subtitles(self):
-        subs = quality_check.extract_subtitles_from_code(
-            ROOT / "generated" / "clips" / "clip_001.py")
-        self.assertEqual(len(subs), 4)
-        self.assertEqual(subs[0][2], "データセンターとは何でしょうか")
+        with tempfile.TemporaryDirectory() as tmp:
+            code = Path(tmp) / "clip_test.py"
+            code.write_text(
+                "SUBTITLES = [(0, 5, '字幕1'), (5, 10, '字幕2')]\n",
+                encoding="utf-8")
+            subs = quality_check.extract_subtitles_from_code(code)
+        self.assertEqual(len(subs), 2)
+        self.assertEqual(subs[0][2], "字幕1")
 
 
 import render_clip

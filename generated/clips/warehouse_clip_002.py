@@ -70,8 +70,8 @@ SUBTITLES = [
     (0, 5, "作業前に服装と持ち物を確認しましょう"),
     (5, 10, "冷蔵倉庫は約10℃です。防寒着を用意します"),
     (10, 15, "つば付き帽子とゴム付き作業手袋を準備します"),
-    (15, 20, "綿手袋は使用できません。必要に応じてマスクを着用します"),
-    (20, 25, "安全靴を持参します。なければスニーカーでも可能です"),
+    (15, 20, "綿手袋は使用できません。\n必要に応じてマスクを着用します"),
+    (20, 25, "安全靴を持参します。\nなければスニーカーでも可能です"),
     (25, 30, "動きやすく汚れてもよい服装で来てください"),
 ]
 edu.captions(SUBTITLES, fps=FPS, frame_end=FRAME_END)
@@ -84,6 +84,6 @@ edu.summary_board(
     FPS * 25 + 1, FRAME_END)
 
 cam = edu.camera("front", target_loc=(0, 0.5, 2.0), lens=38)
-edu.lights(sun_energy=3.0)
+edu.lights()
 
 print("warehouse_clip_002 ready:", FRAME_END, "frames")

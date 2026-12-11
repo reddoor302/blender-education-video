@@ -1,0 +1,70 @@
+{
+  "clip_id": "clip_004",
+  "subtitles": [
+    {
+      "subtitle_id": "clip_004_001",
+      "clip_id": "clip_004",
+      "scene_id": "scene_1",
+      "start_time": 0.0,
+      "end_time": 5.0,
+      "text": "袋詰めが終わったら、袋を閉じます。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_004_002",
+      "clip_id": "clip_004",
+      "scene_id": "scene_2",
+      "start_time": 5.0,
+      "end_time": 12.0,
+      "text": "袋の口をしっかり閉じます。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_004_003",
+      "clip_id": "clip_004",
+      "scene_id": "scene_3",
+      "start_time": 12.0,
+      "end_time": 19.0,
+      "text": "袋が閉じたことを確認します。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_004_004",
+      "clip_id": "clip_004",
+      "scene_id": "scene_4",
+      "start_time": 19.0,
+      "end_time": 25.0,
+      "text": "送り状を貼り付けます。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_004_005",
+      "clip_id": "clip_004",
+      "scene_id": "scene_5",
+      "start_time": 25.0,
+      "end_time": 30.0,
+      "text": "次は商品をカゴ台車に積みます。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    }
+  ]
+}

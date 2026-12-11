@@ -1,0 +1,83 @@
+{
+  "clip_id": "clip_006",
+  "subtitles": [
+    {
+      "subtitle_id": "clip_006_001",
+      "clip_id": "clip_006",
+      "scene_id": "scene_1",
+      "start_time": 0.0,
+      "end_time": 5.0,
+      "text": "作業の流れを振り返りましょう。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_006_002",
+      "clip_id": "clip_006",
+      "scene_id": "scene_2",
+      "start_time": 5.0,
+      "end_time": 11.0,
+      "text": "商品を専用袋に1〜4個入れます。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_006_003",
+      "clip_id": "clip_006",
+      "scene_id": "scene_3",
+      "start_time": 11.0,
+      "end_time": 16.0,
+      "text": "袋を閉じて、送り状を貼ります。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_006_004",
+      "clip_id": "clip_006",
+      "scene_id": "scene_4",
+      "start_time": 16.0,
+      "end_time": 21.0,
+      "text": "商品をカゴ台車に積みます。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_006_005",
+      "clip_id": "clip_006",
+      "scene_id": "scene_5",
+      "start_time": 21.0,
+      "end_time": 26.0,
+      "text": "この1から3の作業を繰り返します。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_006_006",
+      "clip_id": "clip_006",
+      "scene_id": "scene_6",
+      "start_time": 26.0,
+      "end_time": 30.0,
+      "text": "冷蔵倉庫は約10℃です。防寒着を準備しましょう。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    }
+  ]
+}
