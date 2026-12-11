@@ -42,7 +42,7 @@ def require_list(data: dict[str, Any], key: str) -> list:
     return value
 
 
-def validate_analysis(analysis: dict[str, Any], chunk: dict[str, Any], source_hash: str) -> None:
+def validate_analysis(analysis: dict[str, Any], chunk: dict[str, Any], source_hash: str, chunk_text: str) -> None:
     expected_id = chunk.get("chunk_id")
     actual_id = require_string(analysis, "chunk_id")
     if actual_id != expected_id:
@@ -80,6 +80,8 @@ def validate_analysis(analysis: dict[str, Any], chunk: dict[str, Any], source_ha
     for index, item in enumerate(analysis["key_facts"]):
         if item.get("kind", "fact") not in ("fact", "interpretation"):
             raise ValueError(f"key_facts[{index}].kind must be 'fact' or 'interpretation'.")
+        if item["evidence_quote"] not in chunk_text:
+            raise ValueError(f"key_facts[{index}].evidence_quote was not found verbatim in the chunk file.")
 
 
 def main() -> int:
@@ -112,7 +114,11 @@ def main() -> int:
             raise ValueError(f"Expected exactly one manifest entry for {chunk_id}; found {len(matches)}.")
         chunk = matches[0]
         source_hash = require_string(manifest, "source_sha256")
-        validate_analysis(analysis, chunk, source_hash)
+        chunk_file = manifest_path.parent / chunk.get("file", "")
+        if not chunk_file.is_file():
+            raise ValueError(f"Chunk source file not found: {chunk_file}")
+        chunk_text = chunk_file.read_text(encoding="utf-8-sig")
+        validate_analysis(analysis, chunk, source_hash, chunk_text)
 
         destination = output_dir / f"{chunk_id}.json"
         if destination.exists() and not args.force:
