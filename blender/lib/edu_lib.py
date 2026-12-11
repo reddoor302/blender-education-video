@@ -112,8 +112,8 @@ def setup_scene(fps=30, frame_end=300, resolution=(1280, 720),
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
     if bg:
-        bg.inputs[0].default_value = background
-        bg.inputs[1].default_value = 0.7
+        bg.inputs[0].default_value = (*_srgb_to_linear(background), 1.0)
+        bg.inputs[1].default_value = 0.45
     _materials.clear()
     return scene
 
@@ -154,6 +154,14 @@ def jp_font():
 _materials = {}
 
 
+def _srgb_to_linear(color):
+    """テーマやコードで指定する色はsRGB前提。Blender内部の
+    リニア色に変換しないと全体が青白く色あせて見える。"""
+    def convert(c):
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    return tuple(convert(c) for c in color[:3])
+
+
 def mat(name, color, roughness=0.8):
     if name in _materials:
         return _materials[name]
@@ -161,7 +169,7 @@ def mat(name, color, roughness=0.8):
     m.use_nodes = True
     bsdf = m.node_tree.nodes.get("Principled BSDF")
     if bsdf:
-        bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+        bsdf.inputs["Base Color"].default_value = (*_srgb_to_linear(color), 1.0)
         bsdf.inputs["Roughness"].default_value = roughness
     _materials[name] = m
     return m
@@ -421,14 +429,14 @@ def camera(preset="overview", target_loc=(0, 0.3, 1.0), lens=34):
     return cam
 
 
-def lights(sun_energy=3.0):
+def lights(sun_energy=2.2):
     bpy.ops.object.light_add(type="SUN", location=(8, -6, 18))
     sun = bpy.context.active_object
     sun.data.energy = sun_energy
     sun.rotation_euler = (math.radians(48), 0, math.radians(35))
     bpy.ops.object.light_add(type="AREA", location=(0, -10, 14))
     fill = bpy.context.active_object
-    fill.data.energy = 600
+    fill.data.energy = 250
     fill.data.shape = "DISK"
     fill.data.size = 13
     fill.rotation_euler = (math.radians(55), 0, 0)
