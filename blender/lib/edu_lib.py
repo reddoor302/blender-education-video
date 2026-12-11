@@ -629,3 +629,60 @@ def arrow(from_loc, to_loc, start_frame=1, end_frame=None, frame_end=None):
     if end_frame is not None:
         show_between(root, start_frame, end_frame, frame_end=frame_end)
     return root
+
+
+def code_card(title, code_lines, loc=(0, -3.2, 4.0), start_frame=1,
+              end_frame=None, frame_end=None, highlight_line=None):
+    """プログラミング教材用のコード表示カード（濃色背景）。"""
+    root = empty("CodeCard", loc)
+    height = 1.7 + len(code_lines) * 0.95
+    box("CodeBoard", (0, 0.1, 0), (11.5, 0.16, height),
+        mat("code_board", (0.10, 0.13, 0.20), roughness=0.5), parent=root,
+        rot=(math.radians(-25), 0, 0))
+    if highlight_line is not None and 0 <= highlight_line < len(code_lines):
+        y_offset = height / 2 - 2.30 - highlight_line * 0.95
+        box("CodeHighlight", (0, -0.35, y_offset), (10.8, 0.05, 0.85),
+            mat("accent", theme_color("accent")), parent=root,
+            rot=(math.radians(-25), 0, 0))
+    body = title + "\n" + "\n".join(code_lines)
+    text_obj("CodeText", body, (0, -0.85, 0), 0.80,
+             mat("code_text", (0.85, 0.95, 0.85), roughness=0.4), parent=root)
+    if end_frame is not None:
+        show_between(root, start_frame, end_frame, frame_end=frame_end)
+    return root
+
+
+def shelf(name, loc, levels=3, box_color=(0.78, 0.62, 0.42)):
+    """倉庫の棚（段ボール箱付き）。"""
+    root = empty(name, loc)
+    frame_mat = mat("shelf_frame", (0.35, 0.45, 0.60))
+    carton = mat("carton", box_color)
+    for x in (-2.2, 2.2):
+        box("ShelfPost", (x, 0, 1.8), (0.22, 1.1, 3.6), frame_mat, parent=root)
+    for level in range(levels):
+        z = 0.35 + level * 1.25
+        box("ShelfBoard", (0, 0, z), (4.7, 1.15, 0.14), frame_mat, parent=root)
+        for i in range(3):
+            if (level + i) % 4 == 3:
+                continue
+            box("Carton", (-1.5 + i * 1.5, 0, z + 0.55), (1.25, 0.95, 0.95),
+                carton, parent=root)
+    return root
+
+
+def forklift(name, loc=(0, 0, 0), body_color=(0.95, 0.70, 0.15)):
+    """簡単なフォークリフト。"""
+    root = empty(name, loc)
+    body = mat("forklift", body_color)
+    black = mat("black", (0.08, 0.08, 0.08))
+    box("ForkBody", (0, 0.3, 0.75), (1.5, 2.2, 1.1), body, parent=root)
+    box("ForkCabin", (0, 0.55, 1.95), (1.35, 1.3, 1.3),
+        mat("glass", (0.42, 0.66, 0.86), roughness=0.25), parent=root)
+    for x in (-0.62, 0.62):
+        box("Mast", (x, -0.95, 1.7), (0.16, 0.16, 3.4), black, parent=root)
+        box("Fork", (x, -1.75, 0.18), (0.22, 1.5, 0.09), black, parent=root)
+    for x, y, r in [(-0.8, -0.55, 0.42), (0.8, -0.55, 0.42),
+                    (-0.8, 1.05, 0.32), (0.8, 1.05, 0.32)]:
+        cylinder("Wheel", (x, y, r), r, 0.28, black, parent=root,
+                 rot=(0, math.radians(90), 0))
+    return root
