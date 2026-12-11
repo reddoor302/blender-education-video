@@ -369,3 +369,92 @@ def lights(sun_energy=3.0):
     fill.data.size = 13
     fill.rotation_euler = (math.radians(55), 0, 0)
     return sun
+
+
+# ------------------------------------------------------------
+# 素材ライブラリ読み込み
+# ------------------------------------------------------------
+_PROCEDURAL = {
+    "person": lambda name: person(name),
+    "building": lambda name: building(name, (0, 0, 0)),
+    "tree": lambda name: tree(name, (0, 0, 0)),
+}
+
+
+def _project_root():
+    root = os.environ.get("EDU_VIDEO_PROJECT_ROOT")
+    if root:
+        return root
+    # blender/lib/edu_lib.py から2つ上がプロジェクトルート
+    return os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))))
+
+
+def load_asset(asset_id, loc=(0, 0, 0), scale=1.0, rot_z_deg=0, name=None):
+    """素材カタログ（assets/asset_manifest.json）から素材を読み込む。
+
+    対応形式: procedural（edu_lib簡易形状）、blend（オブジェクトappend、
+    アクションも一緒に読み込む）、glb/gltf、fbx、obj。
+    素材本体は assets/local/ 配下に置く。戻り値は配置用Empty。
+    """
+    import json
+    root = _project_root()
+    manifest_path = os.path.join(root, "assets", "asset_manifest.json")
+    with open(manifest_path, encoding="utf-8") as f:
+        catalog = json.load(f)
+    asset = None
+    for entry in catalog.get("assets", []):
+        if entry.get("id") == asset_id:
+            asset = entry
+            break
+    if asset is None:
+        raise ValueError("素材がカタログにありません: {}".format(asset_id))
+
+    root_obj = empty(name or asset_id, loc)
+    root_obj.scale = (scale, scale, scale)
+    root_obj.rotation_euler = (0, 0, math.radians(rot_z_deg))
+    fmt = asset.get("format")
+
+    if fmt == "procedural":
+        kind = asset["file"].split(":", 1)[-1]
+        if kind not in _PROCEDURAL:
+            raise ValueError("未対応のprocedural素材です: {}".format(kind))
+        obj = _PROCEDURAL[kind](asset_id)
+        obj.parent = root_obj
+        return root_obj
+
+    path = os.path.join(root, "assets", "local", asset["file"])
+    if not os.path.exists(path):
+        raise FileNotFoundError(
+            "素材ファイルがありません: {}（ライセンス: {}）".format(
+                path, asset.get("license")))
+    before = set(bpy.data.objects)
+    if fmt == "blend":
+        obj_name = asset.get("blend_object")
+        with bpy.data.libraries.load(path, link=False) as (data_from, data_to):
+            if obj_name not in data_from.objects:
+                raise ValueError(
+                    "{} にオブジェクト {} がありません（候補: {}）".format(
+                        path, obj_name, data_from.objects[:10]))
+            data_to.objects = [obj_name]
+            # 人物アニメーション等も一緒に読み込む
+            data_to.actions = list(data_from.actions)
+        for obj in data_to.objects:
+            if obj is not None:
+                bpy.context.scene.collection.objects.link(obj)
+    elif fmt in ("glb", "gltf"):
+        bpy.ops.import_scene.gltf(filepath=path)
+    elif fmt == "fbx":
+        bpy.ops.import_scene.fbx(filepath=path)
+    elif fmt == "obj":
+        if hasattr(bpy.ops.wm, "obj_import"):
+            bpy.ops.wm.obj_import(filepath=path)
+        else:
+            bpy.ops.import_scene.obj(filepath=path)
+    else:
+        raise ValueError("未対応の素材形式です: {}".format(fmt))
+
+    for obj in set(bpy.data.objects) - before:
+        if obj.parent is None:
+            obj.parent = root_obj
+    return root_obj

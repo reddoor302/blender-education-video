@@ -109,3 +109,19 @@ class TestCliDryRun(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+import asset_catalog
+
+
+class TestAssetCatalog(unittest.TestCase):
+    def test_builtin_catalog_valid(self):
+        catalog = asset_catalog.load_catalog()
+        self.assertEqual(asset_catalog.validate(catalog), [])
+        self.assertIsNotNone(asset_catalog.find_asset(catalog, "builtin_person"))
+
+    def test_unfilled_license_detected(self):
+        catalog = {"assets": [dict(
+            asset_catalog.load_catalog()["assets"][0],
+            id="x", license="REPLACE_WITH_LICENSE")]}
+        self.assertTrue(asset_catalog.validate(catalog))
