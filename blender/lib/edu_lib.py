@@ -707,3 +707,114 @@ def forklift(name, loc=(0, 0, 0), body_color=(0.95, 0.70, 0.15)):
         cylinder("Wheel", (x, y, r), r, 0.28, black, parent=root,
                  rot=(0, math.radians(90), 0))
     return root
+
+
+# ------------------------------------------------------------
+# 共通動作部品（Phase 3）
+# 生成コードは個別にキーフレームを書かず、これらを組み合わせる。
+# ------------------------------------------------------------
+
+def move_arc(obj, start_frame, end_frame, to_loc, arc_height=0.8):
+    """放物線を描いて移動する（持ち上げて運ぶ動き）。"""
+    from_loc = tuple(obj.location)
+    mid_frame = (start_frame + end_frame) // 2
+    mid_loc = ((from_loc[0] + to_loc[0]) / 2,
+               (from_loc[1] + to_loc[1]) / 2,
+               max(from_loc[2], to_loc[2]) + arc_height)
+    key(obj, start_frame, loc=from_loc)
+    key(obj, mid_frame, loc=mid_loc)
+    key(obj, end_frame, loc=to_loc)
+
+
+def pick_up(obj, start_frame, end_frame, lift=0.9):
+    """その場で持ち上げる。"""
+    loc = tuple(obj.location)
+    key(obj, start_frame, loc=loc)
+    key(obj, end_frame, loc=(loc[0], loc[1], loc[2] + lift))
+
+
+def put_into(obj, start_frame, end_frame, into_loc, arc_height=0.9):
+    """容器（袋・箱）の中へ入れる。"""
+    move_arc(obj, start_frame, end_frame, into_loc, arc_height=arc_height)
+
+
+def seal(flap, start_frame, end_frame, closed_deg=-100):
+    """袋の口などのフラップを回転させて閉じる。"""
+    key(flap, start_frame, rot=(0, 0, 0))
+    key(flap, end_frame, rot=(math.radians(closed_deg), 0, 0))
+
+
+def attach_label(label_obj, start_frame, end_frame, target_loc,
+                 arc_height=0.5):
+    """送り状などのラベルを対象へ貼り付ける位置まで運ぶ。"""
+    move_arc(label_obj, start_frame, end_frame, target_loc,
+             arc_height=arc_height)
+
+
+def stack_items(items, start_frame, per_item_frames, base_loc,
+                columns=2, dx=0.85, dy=0.75, dz=0.55, arc_height=1.0):
+    """複数アイテムを順番に積み付ける。終了フレームを返す。"""
+    frame = start_frame
+    for i, obj in enumerate(items):
+        col = i % columns
+        row = (i // columns) % 2
+        level = i // (columns * 2)
+        target = (base_loc[0] + col * dx,
+                  base_loc[1] + row * dy,
+                  base_loc[2] + level * dz)
+        move_arc(obj, frame, frame + per_item_frames, target,
+                 arc_height=arc_height)
+        frame += per_item_frames
+    return frame
+
+
+def cage_cart(name, loc=(0, 0, 0), frame_color=(0.35, 0.40, 0.46)):
+    """カゴ台車。戻り値のルートを move_cart で移動できる。"""
+    root = empty(name, loc)
+    metal = mat("cart_metal", frame_color, roughness=0.4)
+    black = mat("black", (0.08, 0.08, 0.08))
+    box("CartBase", (0, 0, 0.35), (2.2, 1.5, 0.1), metal, parent=root)
+    for x in (-1.05, 1.05):
+        for y in (-0.7, 0.7):
+            box("CartPost", (x, y, 1.65), (0.1, 0.1, 2.6), metal, parent=root)
+    for z in (1.1, 1.9, 2.9):
+        box("CartRailF", (0, -0.7, z), (2.2, 0.08, 0.08), metal, parent=root)
+        box("CartRailB", (0, 0.7, z), (2.2, 0.08, 0.08), metal, parent=root)
+        box("CartRailL", (-1.05, 0, z), (0.08, 1.5, 0.08), metal, parent=root)
+        box("CartRailR", (1.05, 0, z), (0.08, 1.5, 0.08), metal, parent=root)
+    for x in (-0.9, 0.9):
+        for y in (-0.55, 0.55):
+            cylinder("CartWheel", (x, y, 0.18), 0.18, 0.1, black,
+                     parent=root, rot=(math.radians(90), 0, 0))
+    return root
+
+
+def move_cart(cart, start_frame, end_frame, to_loc):
+    """台車を水平移動する（積んだ荷物は子にしておくこと）。"""
+    from_loc = tuple(cart.location)
+    key(cart, start_frame, loc=from_loc)
+    key(cart, end_frame, loc=(to_loc[0], to_loc[1], from_loc[2]))
+
+
+def frame_camera(objects, lens=42, margin=1.25, height=7):
+    """対象オブジェクト群が収まるようカメラ位置と注視点を自動調整する。"""
+    xs, ys, zs = [], [], []
+    for obj in objects:
+        loc = obj.location
+        xs.append(loc[0]); ys.append(loc[1]); zs.append(loc[2])
+    center = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2,
+              (min(zs) + max(zs)) / 2)
+    span = max(max(xs) - min(xs), 4.0) * margin
+    distance = span * 1.9
+    target = empty("CameraTarget", (center[0], center[1], center[2] + 0.6))
+    bpy.ops.object.camera_add(
+        location=(center[0], center[1] - distance, height))
+    cam = bpy.context.active_object
+    cam.name = "Camera"
+    cam.data.lens = lens
+    con = cam.constraints.new(type="TRACK_TO")
+    con.target = target
+    con.track_axis = "TRACK_NEGATIVE_Z"
+    con.up_axis = "UP_Y"
+    bpy.context.scene.camera = cam
+    return cam
