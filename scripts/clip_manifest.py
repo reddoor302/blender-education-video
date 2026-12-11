@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PATH = ROOT / "output" / "final" / "manifest.json"
-STATUSES = ("planned", "scripted", "rendered", "joined", "done")
+STATUSES = ("planned", "scripted", "rendered", "joined", "done", "failed")
 
 
 def clip_entry(index):

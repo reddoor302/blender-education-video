@@ -6,6 +6,8 @@
 blender -b -P blender/run_generated_script.py -- --script generated/blender_script.py --preview
 """
 import argparse
+import datetime
+import json
 import os
 import runpy
 import sys
@@ -37,6 +39,42 @@ def parse_args():
 def project_path(value):
     path = Path(value)
     return path if path.is_absolute() else ROOT / path
+
+
+def write_log(output_dir, name, status, args, script_path, error=None):
+    """レンダリング結果を render_log.json / render.log に残す。
+
+    失敗したクリップだけ再生成するための材料になる。
+    """
+    try:
+        output_dir.mkdir(parents=True, exist_ok=True)
+        record = {
+            "name": name,
+            "status": status,
+            "script": str(script_path),
+            "preview": bool(args.preview),
+            "resolution": args.resolution,
+            "fps": args.fps,
+            "frame_start": args.frame_start,
+            "frame_end": args.frame_end,
+            "blender_version": bpy.app.version_string,
+            "finished_at": datetime.datetime.now().isoformat(timespec="seconds"),
+            "error": error,
+        }
+        (output_dir / "render_log.json").write_text(
+            json.dumps(record, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
+        lines = ["status: " + status, "script: " + str(script_path),
+                 "blender: " + bpy.app.version_string,
+                 "finished_at: " + record["finished_at"]]
+        if error:
+            lines += ["", "error_type: " + error["type"],
+                      "error_message: " + error["message"], "",
+                      error["traceback"]]
+        (output_dir / "render.log").write_text(
+            "\n".join(lines) + "\n", encoding="utf-8")
+    except Exception:
+        traceback.print_exc()
 
 
 def main():
@@ -96,11 +134,23 @@ def main():
     print("[EDU] 完了")
     print("[EDU] Blend: {}".format(blend_path))
     print("[EDU] MP4: {}".format(video_path))
+    write_log(output_dir, args.name, "success", args, script_path)
 
 
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
+    except Exception as exc:
         traceback.print_exc()
+        # 失敗ログを残してから終了する（該当クリップだけ再生成するため）
+        try:
+            _args = parse_args()
+            write_log(project_path(_args.output_dir).resolve(), _args.name,
+                      "failed", _args,
+                      project_path(_args.script).resolve(),
+                      error={"type": type(exc).__name__,
+                             "message": str(exc),
+                             "traceback": traceback.format_exc()})
+        except Exception:
+            traceback.print_exc()
         raise

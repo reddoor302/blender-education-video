@@ -13,6 +13,8 @@
 
 - `quality_check.py`：マニフェスト・字幕・生成コードの安全性・素材ライセンスをまとめて検査します。
 
+- `render_clip.py`：クリップ単位のレンダリング、失敗ログ解析、再生成用プロンプト作成を行います。
+
 台本・字幕・シーン計画などの制作データは `script/`、ChatGPTが生成したクリップ別Blender Pythonコードは `generated/clips/` に保存します。
 
 実行方法は `docs/text_ingest_guide.md` と `docs/chunk_analysis_guide.md` を参照してください。

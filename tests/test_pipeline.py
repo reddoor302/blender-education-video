@@ -136,3 +136,27 @@ class TestQualityCheck(unittest.TestCase):
             ROOT / "generated" / "clips" / "clip_001.py")
         self.assertEqual(len(subs), 4)
         self.assertEqual(subs[0][2], "データセンターとは何でしょうか")
+
+
+import render_clip
+
+
+class TestRenderClip(unittest.TestCase):
+    def test_analyze_error_hints(self):
+        record = {"error": {
+            "type": "AttributeError",
+            "message": "'Action' object has no attribute 'fcurves'",
+            "traceback": 'File "generated/clips/clip_001.py", line 42, in <module>'}}
+        analysis = render_clip.analyze_error(record)
+        self.assertEqual(analysis["file_line"][1], 42)
+        self.assertTrue(any("fcurves" in h for h in analysis["hints"]))
+
+    def test_regenerate_prompt(self):
+        clip = clip_manifest.clip_entry(1)
+        record = {"blender_version": "4.0.2", "error": {
+            "type": "NameError", "message": "name 'edu' is not defined",
+            "traceback": ""}}
+        prompt = render_clip.make_regenerate_prompt(
+            clip, record, render_clip.analyze_error(record))
+        self.assertIn("clip_001 再生成依頼", prompt)
+        self.assertIn("字幕（SUBTITLES）の文面と時刻は変えない", prompt)
