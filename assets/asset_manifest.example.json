@@ -1,0 +1,23 @@
+{
+  "manifest_version": "1.0",
+  "description": "素材カタログのサンプル。実ファイルはPCのassets/local/に保存し、このファイルをコピーしてasset_manifest.jsonを作成する。",
+  "assets": [
+    {
+      "id": "sample_worker",
+      "category": "character",
+      "description_ja": "作業員のサンプルモデル",
+      "file": "characters/worker.blend",
+      "format": "blend",
+      "blend_object": "Worker",
+      "license": "REPLACE_WITH_LICENSE",
+      "source_url": "REPLACE_WITH_SOURCE_URL",
+      "author": "REPLACE_WITH_AUTHOR",
+      "commercial_use": "確認が必要",
+      "modification_allowed": "確認が必要",
+      "redistribution_allowed": "確認が必要",
+      "attribution": "REPLACE_WITH_ATTRIBUTION",
+      "has_rig": false,
+      "animations": []
+    }
+  ]
+}
