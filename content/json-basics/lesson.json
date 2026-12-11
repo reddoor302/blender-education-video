@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "lesson_id": "json-basics",
+  "title": "JSONの基本",
+  "category": "it",
+  "language": "ja-JP",
+  "audience": "プログラミング初学者",
+  "difficulty": "beginner",
+  "estimated_duration_sec": 60,
+  "learning_goals": [
+    "JSONがデータ交換に使われる形式だと理解する",
+    "オブジェクトと配列の役割を見分ける"
+  ],
+  "template": "lecture",
+  "visual_theme": "clean_lowpoly",
+  "scenes": [
+    {
+      "scene_id": "opening",
+      "type": "title",
+      "duration_sec": 5,
+      "title": "JSONの基本",
+      "body": "データを整理して、アプリやシステムの間で受け渡す形式",
+      "narration": "今回は、JSONの基本を学びます。"
+    },
+    {
+      "scene_id": "meaning",
+      "type": "explanation",
+      "duration_sec": 8,
+      "title": "JSONとは？",
+      "body": "JSONは、データを文字で表現するための共通ルールです。異なるアプリやシステムの間で情報を受け渡すときによく使われます。"
+    },
+    {
+      "scene_id": "example",
+      "type": "code_explanation",
+      "duration_sec": 10,
+      "title": "データの書き方",
+      "body": "項目名と値をペアにして、情報を整理します。",
+      "code": "{\n  \"name\": \"Tanaka\",\n  \"age\": 26,\n  \"skills\": [\"Python\", \"Blender\"]\n}"
+    },
+    {
+      "scene_id": "summary",
+      "type": "summary",
+      "duration_sec": 5,
+      "title": "今日のまとめ",
+      "body": "JSONはデータ交換の共通形式。オブジェクトは項目と値、配列は複数の値をまとめます。"
+    }
+  ],
+  "sources": [
+    {
+      "title": "RFC 8259 - The JavaScript Object Notation (JSON) Data Interchange Format",
+      "url": "https://www.rfc-editor.org/rfc/rfc8259"
+    }
+  ],
+  "metadata": {
+    "author": "project sample",
+    "notes": "MVP動作確認用。各シーンの秒数はプレビュー設定で短縮可能。"
+  }
+}
