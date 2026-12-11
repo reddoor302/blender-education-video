@@ -27,6 +27,10 @@ def parse_args():
     parser.add_argument("--preview", action="store_true")
     parser.add_argument("--resolution", default="1280x720")
     parser.add_argument("--fps", type=int, default=30)
+    parser.add_argument("--frame-start", type=int, default=0,
+                        help="レンダリング開始フレーム（0=スクリプト設定）")
+    parser.add_argument("--frame-end", type=int, default=0,
+                        help="レンダリング終了フレーム（0=スクリプト設定）")
     return parser.parse_args(argv)
 
 
@@ -62,6 +66,10 @@ def main():
     scene.render.resolution_y = height
     scene.render.resolution_percentage = 50 if args.preview else 100
     scene.render.fps = args.fps
+    if args.frame_start:
+        scene.frame_start = args.frame_start
+    if args.frame_end:
+        scene.frame_end = args.frame_end
 
     blend_path = output_dir / (args.name + ("-preview" if args.preview else "") + ".blend")
     video_path = output_dir / (args.name + ("-preview" if args.preview else "") + ".mp4")
@@ -71,7 +79,11 @@ def main():
 
     # Blender 5.3: メディア種別をVideoに切り替え、FFmpeg設定を行う。
     # image_settings.file_formatへFFMPEGを設定しない（画像形式の列挙値ではない）。
-    scene.render.image_settings.media_type = "VIDEO"
+    # 旧バージョン（4.0等）にはmedia_typeが無いのでfile_formatで指定する。
+    if hasattr(scene.render.image_settings, "media_type"):
+        scene.render.image_settings.media_type = "VIDEO"
+    else:
+        scene.render.image_settings.file_format = "FFMPEG"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.ffmpeg.format = "MPEG4"
     scene.render.ffmpeg.codec = "H264"

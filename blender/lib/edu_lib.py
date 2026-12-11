@@ -574,14 +574,14 @@ def comparison_card(left_title, left_lines, right_title, right_lines,
             mat("compare_" + title, color), parent=root,
             rot=(math.radians(-25), 0, 0))
         body = title + "\n" + "\n".join(lines)
-        text_obj("CompareText", body, (x, -0.45, 0), 0.72,
+        text_obj("CompareText", body, (x, -0.45, 0), 0.85,
                  mat("text_white", theme_color("caption_text")), parent=root)
     if end_frame is not None:
         show_between(root, start_frame, end_frame, frame_end=frame_end)
     return root
 
 
-def step_cards(steps, active_index=0, loc=(0, -5.5, 5.6)):
+def step_cards(steps, active_index=0, loc=(0, -5.5, 4.9)):
     """手順カード列。active_index の手順だけ強調色にする。"""
     root = empty("StepCards", loc)
     count = len(steps)
@@ -591,8 +591,10 @@ def step_cards(steps, active_index=0, loc=(0, -5.5, 5.6)):
         box("StepBoard", (x, 0.08, 0), (3.9, 0.14, 1.5),
             mat("step_{}".format(i), color), parent=root,
             rot=(math.radians(-25), 0, 0))
+        text_color = theme_color("caption_text") if i == active_index \
+            else theme_color("label_text")
         text_obj("StepText", "{}. {}".format(i + 1, step), (x, -0.4, 0), 0.58,
-                 mat("text_white", theme_color("caption_text")), parent=root)
+                 mat("step_text_{}".format(i), text_color), parent=root)
     return root
 
 

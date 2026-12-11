@@ -16,7 +16,7 @@
     },
     {
       "clip_id": "clip_002",
-      "title": "本編",
+      "title": "サーバールームの中身",
       "script": "script/clips/clip_002.md",
       "blender_script": "generated/clips/clip_002.py",
       "subtitles": "script/subtitles/clip_002.json",
@@ -26,7 +26,7 @@
       "depends_on": [
         "clip_001"
       ],
-      "status": "planned"
+      "status": "scripted"
     }
   ]
 }
