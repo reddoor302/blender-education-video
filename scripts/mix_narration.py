@@ -18,7 +18,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def build_command(video, items, audio_files, out_path):
+def probe_duration(path):
+    """ffprobeでメディアの尺（秒）を返す。取得できなければNone。"""
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "csv=p=0", str(path)],
+        capture_output=True, text=True)
+    try:
+        return float(result.stdout.strip())
+    except ValueError:
+        return None
+
+
+def build_command(video, items, audio_files, out_path, duration=None):
+    """合成コマンドを作る。
+
+    amixはduration=longestとし、最初の音声が短くても後続が切れない
+    ようにする。そのうえでapad+atrimにより、音声全体を最終動画の尺
+    （duration）に正確に合わせる。durationがNoneの場合は尺制御なし。
+    """
     inputs = ["-i", str(video)]
     for audio in audio_files:
         inputs += ["-i", str(audio)]
@@ -29,9 +47,16 @@ def build_command(video, items, audio_files, out_path):
         filters.append(
             "[{}:a]adelay={}|{}[a{}]".format(i, delay_ms, delay_ms, i))
         labels.append("[a{}]".format(i))
-    filters.append(
-        "{}amix=inputs={}:duration=first:dropout_transition=0[aout]".format(
-            "".join(labels), len(items)))
+    if duration:
+        filters.append(
+            "{}amix=inputs={}:duration=longest:dropout_transition=0"
+            ":normalize=0[amixed]".format("".join(labels), len(items)))
+        filters.append(
+            "[amixed]apad,atrim=0:{:.3f}[aout]".format(duration))
+    else:
+        filters.append(
+            "{}amix=inputs={}:duration=longest:dropout_transition=0"
+            ":normalize=0[aout]".format("".join(labels), len(items)))
     return (["ffmpeg", "-y", "-v", "error"] + inputs +
             ["-filter_complex", ";".join(filters),
              "-map", "0:v", "-map", "[aout]",
@@ -55,6 +80,9 @@ def main():
               "python scripts/make_narration.py --tts を実行してください。")
         return 1
     items = json.loads(timing.read_text(encoding="utf-8"))
+    if not items:
+        print("ナレーション項目がありません。")
+        return 1
     audio_files = []
     for i, item in enumerate(items, start=1):
         audio = narration_dir / "{:03d}_{}.mp3".format(i, item["clip_id"])
@@ -63,8 +91,10 @@ def main():
             return 1
         audio_files.append(audio)
     out_path = ROOT / args.out
+    duration = probe_duration(video)
     result = subprocess.run(
-        build_command(video, items, audio_files, out_path),
+        build_command(video, items, audio_files, out_path,
+                      duration=duration),
         capture_output=True, text=True)
     if result.returncode != 0:
         print("合成に失敗しました: " + result.stderr.strip()[-500:])

@@ -56,7 +56,7 @@ Blender PythonスクリプトはPC上で通常のPythonコードとして実行�
 - FFmpeg：2026-12-10 build
 
 ### テスト結果
-- Pythonユニットテスト：29件成功
+- Pythonユニットテスト：31件成功
 - Blenderスクリプト実行：成功
 - MP4動画出力：成功
 - MP4動画再生：成功
@@ -79,3 +79,4 @@ Blender PythonスクリプトはPC上で通常のPythonコードとして実行�
 - [素材ライブラリ](docs/asset_library.md)
 - [品質チェック](docs/quality_check_guide.md)
 - [ジャンル横断テスト報告](docs/genre_test_report.md)
+- [安全性と自動品質検査の限界](docs/safety_and_inspection_limits.md)

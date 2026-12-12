@@ -306,3 +306,57 @@ class TestInspectionSheet(unittest.TestCase):
         self.assertEqual(rows[0][2], "合格")
         self.assertEqual(rows[1][3], "ラベル重なり")
         self.assertIn("改善事項", inspection_sheet.to_markdown(rows))
+
+
+class TestMixNarration(unittest.TestCase):
+    def _make_media(self, tmp):
+        import shutil
+        if not shutil.which("ffmpeg"):
+            self.skipTest("ffmpegなし")
+        video = Path(tmp) / "video.mp4"
+        subprocess.run(
+            ["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
+             "-i", "color=c=blue:s=320x180:r=30:d=10",
+             "-c:v", "libx264", "-pix_fmt", "yuv420p", str(video)],
+            check=True)
+        audios = []
+        for name, secs in (("short.mp3", 1), ("long.mp3", 6)):
+            audio = Path(tmp) / name
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
+                 "-i", "sine=frequency=440:d={}".format(secs),
+                 str(audio)], check=True)
+            audios.append(audio)
+        return video, audios
+
+    def test_long_audio_not_cut_and_duration_capped(self):
+        import mix_narration
+        with tempfile.TemporaryDirectory() as tmp:
+            video, audios = self._make_media(tmp)
+            items = [{"start": 0, "clip_id": "clip_001"},
+                     {"start": 3, "clip_id": "clip_001"}]
+            out = Path(tmp) / "out.mp4"
+            cmd = mix_narration.build_command(
+                video, items, audios, out, duration=10.0)
+            subprocess.run(cmd, check=True, capture_output=True)
+            duration = mix_narration.probe_duration(out)
+            self.assertAlmostEqual(duration, 10.0, delta=0.5)
+            # 8秒付近（長い音声の後半）に音があることを確認
+            result = subprocess.run(
+                ["ffmpeg", "-v", "info", "-ss", "7.5", "-t", "1",
+                 "-i", str(out), "-af", "volumedetect",
+                 "-f", "null", "-"], capture_output=True, text=True)
+            self.assertIn("mean_volume", result.stderr)
+            self.assertNotIn("mean_volume: -inf", result.stderr)
+
+    def test_single_audio(self):
+        import mix_narration
+        with tempfile.TemporaryDirectory() as tmp:
+            video, audios = self._make_media(tmp)
+            out = Path(tmp) / "out.mp4"
+            cmd = mix_narration.build_command(
+                video, [{"start": 1, "clip_id": "clip_001"}],
+                audios[:1], out, duration=10.0)
+            subprocess.run(cmd, check=True, capture_output=True)
+            self.assertAlmostEqual(
+                mix_narration.probe_duration(out), 10.0, delta=0.5)
