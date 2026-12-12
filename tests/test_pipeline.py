@@ -290,3 +290,19 @@ class TestWebVtt(unittest.TestCase):
         vtt = make_subtitles.to_vtt(subs)
         self.assertTrue(vtt.startswith("WEBVTT"))
         self.assertIn("00:00:00.000 --> 00:00:05.000", vtt)
+
+
+class TestInspectionSheet(unittest.TestCase):
+    def test_build_rows(self):
+        import inspection_sheet
+        data = {"clips": [
+            {"clip_id": "clip_001", "result": "pass", "issues": [],
+             "checked_by": "human", "note": ""},
+            {"clip_id": "clip_002", "result": "fail",
+             "issues": ["ラベル重なり", "字幕小さい"],
+             "checked_by": "ai", "note": ""}]}
+        rows = inspection_sheet.build_rows(data)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0][2], "合格")
+        self.assertEqual(rows[1][3], "ラベル重なり")
+        self.assertIn("改善事項", inspection_sheet.to_markdown(rows))
