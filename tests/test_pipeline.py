@@ -266,3 +266,18 @@ class TestGenerateClipCode(unittest.TestCase):
             code = written[2].read_text(encoding="utf-8")
             self.assertIn("SUBTITLES", code)
             self.assertEqual(code_safety.check_code(code), [])
+
+
+import text_ingest
+
+
+class TestTextIngest(unittest.TestCase):
+    def test_long_paragraph_is_split(self):
+        text = "あ" * 300 + "。" + "い" * 300 + "。" + "う" * 300 + "。\n"
+        paragraphs = text_ingest.split_paragraphs(text)
+        chunks = text_ingest.make_chunks(paragraphs, target=400, overlap=50)
+        self.assertEqual(len(chunks), 3)
+        for chunk in chunks:
+            self.assertLessEqual(len(chunk["text"]), 400)
+        self.assertEqual(chunks[0]["start_char"], 0)
+        self.assertEqual(chunks[-1]["end_char"], 903)
