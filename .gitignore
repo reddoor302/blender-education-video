@@ -5,10 +5,22 @@
 # Render output
 output/*
 !output/README.md
+!output/clips/
 !output/final/
+!output/inspection/
+!output/narration/
+!output/plan/
+output/clips/*
 output/final/*
+output/inspection/*
+output/narration/*
+output/plan/*
+!output/clips/.gitkeep
 !output/final/README.md
 !output/final/manifest.json
+!output/inspection/.gitkeep
+!output/narration/.gitkeep
+!output/plan/.gitkeep
 *.mp4
 *.mov
 *.avi
