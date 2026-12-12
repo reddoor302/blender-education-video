@@ -232,3 +232,21 @@ class TestExtractFrames(unittest.TestCase):
         self.assertEqual(
             extract_frames.clip_midpoints(manifest),
             [("clip_001", 0.0, 12.5), ("clip_002", 25.0, 40.0)])
+
+
+import plan_clips
+
+
+class TestPlanClips(unittest.TestCase):
+    def test_build_plan_from_example(self):
+        data = json.loads(
+            (ROOT / "input" / "job_posting.json").read_text(encoding="utf-8"))
+        clips = plan_clips.build_plan(data)
+        # 概要 + 準備 + 手順3 + まとめ = 6クリップ
+        self.assertEqual(len(clips), 6)
+        self.assertEqual(clips[0][0], "仕事概要")
+        self.assertEqual(clips[-1][0], "まとめ・重要事項")
+
+    def test_subtitle_duration_minimum(self):
+        self.assertEqual(plan_clips.subtitle_duration("短い"), 4.0)
+        self.assertGreater(plan_clips.subtitle_duration("あ" * 60), 4.0)
