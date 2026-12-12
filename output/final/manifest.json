@@ -12,7 +12,7 @@
       "srt": "output/clips/clip_001/clip_001.srt",
       "duration_seconds": 25.0,
       "depends_on": [],
-      "status": "scripted"
+      "status": "rendered"
     },
     {
       "clip_id": "clip_002",
@@ -26,7 +26,7 @@
       "depends_on": [
         "clip_001"
       ],
-      "status": "scripted"
+      "status": "rendered"
     },
     {
       "clip_id": "clip_003",
@@ -40,7 +40,7 @@
       "depends_on": [
         "clip_002"
       ],
-      "status": "scripted"
+      "status": "rendered"
     },
     {
       "clip_id": "clip_004",
@@ -54,7 +54,7 @@
       "depends_on": [
         "clip_003"
       ],
-      "status": "scripted"
+      "status": "rendered"
     },
     {
       "clip_id": "clip_005",
@@ -68,7 +68,7 @@
       "depends_on": [
         "clip_004"
       ],
-      "status": "scripted"
+      "status": "rendered"
     },
     {
       "clip_id": "clip_006",
@@ -82,7 +82,7 @@
       "depends_on": [
         "clip_005"
       ],
-      "status": "scripted"
+      "status": "rendered"
     }
   ]
 }

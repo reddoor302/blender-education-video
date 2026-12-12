@@ -27,7 +27,7 @@ def _value(item):
 
 
 def subtitle_duration(text):
-    return max(4.0, math.ceil(len(text) / 6))
+    return max(5.0, math.ceil(len(text) / 5))
 
 
 def build_plan(data):
@@ -95,6 +95,10 @@ def write_plan(data, out_dir):
                 "srt_export": True,
             })
             start += duration
+        # タイトル表示とまとめの時間を確保するため最低20秒にする
+        if start < 20:
+            subtitles[-1]["end_time"] += 20 - start
+            start = 20.0
         (out_dir / "subtitles" / "{}.json".format(clip_id)).write_text(
             json.dumps({"clip_id": clip_id, "subtitles": subtitles},
                        ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

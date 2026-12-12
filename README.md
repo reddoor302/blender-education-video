@@ -222,7 +222,6 @@ JSONは、チャンクの進捗管理、分析結果の保存、素材カタロ�
 ## 関連ドキュメント
 
 - [テキスト教材の取り込み手順](docs/text_ingest_guide.md)
-- [長文動画制作仕様](docs/long_document_pipeline.md)
 - [ChatGPTからBlenderへの操作手順](docs/chatgpt_to_blender_workflow.md)
 - [開発計画](docs/development_plan.md)
 - [システム全体設計](docs/system_architecture.md)
@@ -254,3 +253,12 @@ Blender PythonスクリプトはPC上で通常のPythonコードとして実行�
 
 ### 備考
 プレビュー動画の生成・再生に加え、1920×1080の本番レンダリングと結合を確認済み。
+
+## ドキュメント
+
+- [システム構成](docs/system_architecture.md)
+- [開発計画](docs/development_plan.md)
+- [共通動作部品](docs/motion_parts.md)
+- [素材ライブラリ](docs/asset_library.md)
+- [品質チェック](docs/quality_check_guide.md)
+- [ジャンル横断テスト報告](docs/genre_test_report.md)

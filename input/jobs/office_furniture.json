@@ -1,0 +1,93 @@
+{
+  "cautions": [
+    {
+      "kind": "fact",
+      "source": "出発時刻提出は前日17:00まで",
+      "value": "前日17時までに出発時刻を提出する"
+    },
+    {
+      "kind": "fact",
+      "source": "残業の可能性あり",
+      "value": "残業の可能性がある"
+    }
+  ],
+  "clothing": [],
+  "environment": [
+    {
+      "kind": "fact",
+      "source": "2026-09-29 22:30–05:30、実働6時間、休憩60分",
+      "value": "夜勤 22:30〜05:30、実働6時間、休憩60分"
+    }
+  ],
+  "items_to_bring": [
+    {
+      "kind": "fact",
+      "source": "装備 ラバー軍手・カッター・マジックペン",
+      "value": "ラバー軍手"
+    },
+    {
+      "kind": "fact",
+      "source": "装備 ラバー軍手・カッター・マジックペン",
+      "value": "カッター"
+    },
+    {
+      "kind": "fact",
+      "source": "装備 ラバー軍手・カッター・マジックペン",
+      "value": "マジックペン"
+    }
+  ],
+  "prohibitions": [],
+  "steps": [
+    {
+      "action": "オフィス家具を搬入する",
+      "condition": null,
+      "kind": "fact",
+      "order": 1,
+      "quantity": null,
+      "source": "搬入・設置・組立補助・開梱・梱包・養生・片付け・清掃",
+      "tools": null
+    },
+    {
+      "action": "家具を設置し、組立を補助する",
+      "condition": null,
+      "kind": "fact",
+      "order": 2,
+      "quantity": null,
+      "source": "搬入・設置・組立補助・開梱・梱包・養生・片付け・清掃",
+      "tools": null
+    },
+    {
+      "action": "開梱・梱包・養生を行う",
+      "condition": null,
+      "kind": "fact",
+      "order": 3,
+      "quantity": null,
+      "source": "搬入・設置・組立補助・開梱・梱包・養生・片付け・清掃",
+      "tools": null
+    },
+    {
+      "action": "片付けと清掃を行う",
+      "condition": null,
+      "kind": "fact",
+      "order": 4,
+      "quantity": null,
+      "source": "搬入・設置・組立補助・開梱・梱包・養生・片付け・清掃",
+      "tools": null
+    }
+  ],
+  "title": {
+    "kind": "fact",
+    "source": "オフィス家具搬入・設置の夜勤求人",
+    "value": "オフィス家具の搬入・設置（夜勤）"
+  },
+  "unknowns": [
+    "家具の種類と数量",
+    "搬入経路とエレベーターの有無",
+    "服装規定の詳細"
+  ],
+  "workplace": {
+    "kind": "fact",
+    "source": "栃木県宇都宮市曲師町2-8 宇都宮フェスタ、東武宇都宮駅",
+    "value": "栃木県宇都宮市曲師町2-8 宇都宮フェスタ（東武宇都宮駅）"
+  }
+}

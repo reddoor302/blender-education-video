@@ -60,6 +60,14 @@ def main():
         "\n".join(lines) + "\n", encoding="utf-8")
     print("ナレーション原稿を生成しました: {}件、合計{:.0f}秒".format(
         len(items), items[-1]["end"] if items else 0))
+    # 読み上げ速度の目安（1秒あたり約6文字）で収まるか確認
+    for item in items:
+        needed = len(item["text"]) / 6
+        available = item["end"] - item["start"]
+        if needed > available:
+            print("警告: {:.0f}秒の字幕「{}」は読み上げに約{:.1f}秒必要です"
+                  "（枠{:.0f}秒）".format(
+                      item["start"], item["text"], needed, available))
 
     if args.tts:
         for i, item in enumerate(items, start=1):

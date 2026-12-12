@@ -248,8 +248,8 @@ class TestPlanClips(unittest.TestCase):
         self.assertEqual(clips[-1][0], "まとめ・重要事項")
 
     def test_subtitle_duration_minimum(self):
-        self.assertEqual(plan_clips.subtitle_duration("短い"), 4.0)
-        self.assertGreater(plan_clips.subtitle_duration("あ" * 60), 4.0)
+        self.assertEqual(plan_clips.subtitle_duration("短い"), 5.0)
+        self.assertGreater(plan_clips.subtitle_duration("あ" * 60), 5.0)
 
 
 import generate_clip_code
