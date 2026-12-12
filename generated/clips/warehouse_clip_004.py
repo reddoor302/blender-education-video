@@ -69,11 +69,9 @@ edu.label(
     size=0.45
 )
 
-# 送り状が袋の正面に移動する
+# 送り状を袋の正面に貼る（共通動作部品）
 edu.key(shipping_label, 1, loc=(4.5, -0.9, 1.7))
-edu.key(shipping_label, 420, loc=(4.5, -0.9, 1.7))
-edu.key(shipping_label, 510, loc=(0, -0.91, 1.65))
-edu.key(shipping_label, FRAME_END, loc=(0, -0.91, 1.65))
+edu.attach_label(shipping_label, 420, 510, (0, -0.91, 1.65))
 
 # 封をする帯を表示
 edu.key(seal, 1, loc=(0, -0.88, 2.15))

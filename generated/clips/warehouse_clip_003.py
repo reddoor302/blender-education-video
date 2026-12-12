@@ -60,19 +60,14 @@ for i in range(4):
     )
     products.append(obj)
 
-# 商品を1個ずつ袋に入れるアニメーション
+# 商品を1個ずつ袋に入れる（共通動作部品）
 for i, obj in enumerate(products):
     start = 150 + i * 150
-    end = start + 45
-
-    edu.key(obj, 1, loc=(5.0, 0.0, 1.45 + i * 0.03))
-    edu.key(obj, start, loc=(5.0, 0.0, 1.45 + i * 0.03))
-    edu.key(obj, end, loc=(-0.35 + (i % 2) * 0.65,
-                           -0.25 + (i // 2) * 0.45,
-                           1.35 + i * 0.08))
-    edu.key(obj, FRAME_END, loc=(-0.35 + (i % 2) * 0.65,
-                                 -0.25 + (i // 2) * 0.45,
-                                 1.35 + i * 0.08))
+    edu.key(obj, 1, loc=tuple(obj.location))
+    edu.put_into(obj, start, start + 45,
+                 (-0.35 + (i % 2) * 0.65,
+                  -0.25 + (i // 2) * 0.45,
+                  1.35 + i * 0.08))
 
 # 説明ラベル
 edu.label("MainTitle", "商品を専用袋に入れる", (0, -1.2, 4.2), size=0.75)

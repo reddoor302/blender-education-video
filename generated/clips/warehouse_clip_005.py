@@ -67,7 +67,8 @@ for x in (2.1, 3.9):
             rot=(1.5708, 0, 0)
         )
 
-# 商品4個を作成して順番に台車へ積む
+# 商品4個を作成して順番に台車へ積む（共通動作部品）
+products = []
 for i in range(4):
     obj = edu.box(
         "ProductPack{}".format(i + 1),
@@ -75,20 +76,10 @@ for i in range(4):
         (0.75, 0.65, 0.35),
         product
     )
-
-    start = 90 + i * 120
-    end = start + 60
-
-    target = (
-        2.45 + (i % 2) * 0.85,
-        0.1 + (i // 2) * 0.75,
-        0.65 + (i // 2) * 0.55
-    )
-
-    edu.key(obj, 1, loc=(-3.0, 0.4, 1.35 + i * 0.02))
-    edu.key(obj, start, loc=(-3.0, 0.4, 1.35 + i * 0.02))
-    edu.key(obj, end, loc=target)
-    edu.key(obj, FRAME_END, loc=target)
+    edu.key(obj, 1, loc=tuple(obj.location))
+    products.append(obj)
+edu.stack_items(products, 90, 120, (2.45, 0.1, 0.65),
+                columns=2, dx=0.85, dy=0.75, dz=0.55)
 
 # 説明ラベル
 edu.label(
