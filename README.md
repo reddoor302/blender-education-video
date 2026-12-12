@@ -10,6 +10,19 @@
 - Blender Pythonスクリプトで3Dシーンとアニメーションを生成する
 - クリップ単位でプレビュー・レンダリングし、最終動画にまとめる
 
+## まず試す（最短手順）
+
+既存の倉庫編サンプル（6クリップ・180秒）をそのまま描画・結合・検証できます。
+
+```powershell
+git clone https://github.com/reddoor302/blender-education-video.git
+cd blender-education-video
+python .\scripts\render_all.py --preview --blender "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+```
+
+`--preview` を外すと1920×1080の本番レンダリングになります。
+完成動画は `output/final/final.mp4`、字幕は `output/final/final.srt` です。
+
 ## 基本方針
 
 - **入力**：UTF-8のプレーンテキスト（.txt）またはチャットに貼り付けた文章
@@ -31,6 +44,13 @@
 `python scripts/plan_clips.py` で、中間JSONからクリップ構成案
 （概要→服装・持ち物→手順ごと→まとめ）・字幕案・マニフェスト案を
 `output/plan/` に自動生成できます。既存ファイルは上書きしません。
+`python scripts/generate_clip_code.py` で構成案から実行可能な
+クリップコードの雛形も生成できます。演出は `blender/lib/edu_lib.py` の
+共通動作部品（つかむ・袋に入れる・封をする・送り状を貼る・積み付ける・
+台車を動かす等）を使って肉付けします（[共通動作部品](docs/motion_parts.md)）。
+複数の求人は `input/jobs/*.json` に置いて `python scripts/plan_batch.py`
+で一括処理できます。サンプルとして倉庫編（`input/job_posting.json`）と
+オフィス家具搬入編（`input/jobs/office_furniture.json`）があります。
 
 ## 使い方
 
@@ -199,6 +219,33 @@ python .\scripts\join_clips.py
 これは多層防御の一層でありサンドボックスではないため、実行前の人による確認も行ってください。
 長編動画の制作・品質確認については、[長文動画制作仕様](docs/long_document_pipeline.md) を参照してください。
 
+### 11. 映像を検査して改善事項をまとめる
+
+```powershell
+python .\scripts\extract_frames.py
+python .\scripts\inspection_sheet.py --template
+```
+
+各クリップ中間時刻の代表フレームとコンタクトシート
+（`output/inspection/contact_sheet.png`）が出力されます。確認結果を
+`output/inspection/inspection.json` に記録し（観点は
+`ai_prompts/05_visual_inspection.md`）、
+`python .\scripts\inspection_sheet.py` を実行すると改善事項シート
+（`output/inspection/improvements.csv` / `.md`）ができます。
+不合格のクリップだけを修正・再描画・再検査します。
+
+### 12. ナレーションを付ける（任意）
+
+```powershell
+pip install edge-tts
+python .\scripts\make_narration.py --tts
+python .\scripts\mix_narration.py
+```
+
+字幕からナレーション原稿と音声を生成し、完成動画に合成して
+`output/final/final_narrated.mp4` を出力します。字幕は
+`make_subtitles.py --format vtt` でWebVTT形式でも出力できます。
+
 ## 主要フォルダ
 
 - `ai_prompts/`：教材分析・台本作成・Blender Pythonコード生成用プロンプト
@@ -219,12 +266,6 @@ python .\scripts\join_clips.py
 
 JSONは、チャンクの進捗管理、分析結果の保存、素材カタログ、クリップ管理などの補助用途に使用します。動画生成の入力・実行はBlender Pythonスクリプトで行います。
 
-## 関連ドキュメント
-
-- [テキスト教材の取り込み手順](docs/text_ingest_guide.md)
-- [ChatGPTからBlenderへの操作手順](docs/chatgpt_to_blender_workflow.md)
-- [開発計画](docs/development_plan.md)
-- [システム全体設計](docs/system_architecture.md)
 
 ## 安全上の注意
 
@@ -239,17 +280,15 @@ Blender PythonスクリプトはPC上で通常のPythonコードとして実行�
 - FFmpeg：2026-12-10 build
 
 ### テスト結果
-- Pythonユニットテスト：25件成功
+- Pythonユニットテスト：29件成功
 - Blenderスクリプト実行：成功
 - MP4動画出力：成功
 - MP4動画再生：成功
 - 1920×1080・30FPS本番レンダリング（6クリップ連続生成と結合）：成功（2026-12-12確認）
 
 ### Blenderプレビュー出力
-- 解像度：640×360
-- フレーム数：60
+- 解像度：本番1920×1080の50%（960×540）
 - 出力形式：MP4
-- 出力先：`output/test/smoke-test-preview.mp4`
 
 ### 備考
 プレビュー動画の生成・再生に加え、1920×1080の本番レンダリングと結合を確認済み。
@@ -258,6 +297,8 @@ Blender PythonスクリプトはPC上で通常のPythonコードとして実行�
 
 - [システム構成](docs/system_architecture.md)
 - [開発計画](docs/development_plan.md)
+- [テキスト教材の取り込み手順](docs/text_ingest_guide.md)
+- [ChatGPTからBlenderへの操作手順](docs/chatgpt_to_blender_workflow.md)
 - [共通動作部品](docs/motion_parts.md)
 - [素材ライブラリ](docs/asset_library.md)
 - [品質チェック](docs/quality_check_guide.md)
