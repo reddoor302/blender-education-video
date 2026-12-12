@@ -818,3 +818,53 @@ def frame_camera(objects, lens=42, margin=1.25, height=7):
     con.up_axis = "UP_Y"
     bpy.context.scene.camera = cam
     return cam
+
+
+def pallet(name, loc=(0, 0, 0), wood_color=(0.72, 0.55, 0.35)):
+    """木製パレット。"""
+    root = empty(name, loc)
+    wood = mat("pallet_wood", wood_color)
+    for y in (-0.55, 0, 0.55):
+        box("PalletBoard", (0, y, 0.16), (1.6, 0.28, 0.06), wood, parent=root)
+        box("PalletBoardLow", (0, y, 0.03), (1.6, 0.28, 0.06), wood, parent=root)
+    for x in (-0.65, 0, 0.65):
+        for y in (-0.55, 0, 0.55):
+            box("PalletBlock", (x, y, 0.095), (0.22, 0.22, 0.07),
+                wood, parent=root)
+    return root
+
+
+def cardboard_stack(name, loc=(0, 0, 0), rows=2, cols=2, levels=2,
+                    box_color=(0.78, 0.62, 0.42)):
+    """段ボール箱の積み上げ。"""
+    root = empty(name, loc)
+    carton = mat("carton", box_color)
+    tape = mat("carton_tape", (0.62, 0.48, 0.32))
+    for level in range(levels):
+        for row in range(rows):
+            for col in range(cols):
+                x = (col - (cols - 1) / 2) * 1.05
+                y = (row - (rows - 1) / 2) * 0.85
+                z = 0.4 + level * 0.82
+                box("CardboardBox", (x, y, z), (1.0, 0.8, 0.8),
+                    carton, parent=root)
+                box("CardboardTape", (x, y, z + 0.41), (1.02, 0.18, 0.02),
+                    tape, parent=root)
+    return root
+
+
+def conveyor(name, loc=(0, 0, 0), length=6.0,
+             frame_color=(0.35, 0.40, 0.46)):
+    """ベルトコンベア。"""
+    root = empty(name, loc)
+    metal = mat("conveyor_metal", frame_color, roughness=0.4)
+    belt = mat("conveyor_belt", (0.15, 0.16, 0.18))
+    box("ConveyorBelt", (0, 0, 0.95), (length, 1.1, 0.1), belt, parent=root)
+    for x in (-length / 2 + 0.3, length / 2 - 0.3):
+        for y in (-0.45, 0.45):
+            box("ConveyorLeg", (x, y, 0.45), (0.12, 0.12, 0.9),
+                metal, parent=root)
+    for y in (-0.58, 0.58):
+        box("ConveyorRail", (0, y, 1.1), (length, 0.06, 0.18),
+            metal, parent=root)
+    return root

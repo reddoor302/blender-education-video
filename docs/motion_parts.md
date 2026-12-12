@@ -15,6 +15,9 @@
 | `move_cart(cart, start, end, to_loc)` | 台車を水平移動する |
 | `frame_camera(objects, lens, margin)` | 対象が収まるようカメラを自動調整 |
 | `bend_while_working(worker, start, end)` | 作業員の前かがみ動作 |
+| `pallet(name, loc)` | 木製パレット |
+| `cardboard_stack(name, loc, rows, cols, levels)` | 段ボール箱の積み上げ |
+| `conveyor(name, loc, length)` | ベルトコンベア |
 
 使用例は `generated/examples/motion_parts_demo.py`（袋詰め→封→送り状→
 積み付け→台車移動の20秒デモ）を参照してください。
