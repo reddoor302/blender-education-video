@@ -281,3 +281,12 @@ class TestTextIngest(unittest.TestCase):
             self.assertLessEqual(len(chunk["text"]), 400)
         self.assertEqual(chunks[0]["start_char"], 0)
         self.assertEqual(chunks[-1]["end_char"], 903)
+
+
+class TestWebVtt(unittest.TestCase):
+    def test_to_vtt(self):
+        subs = [{"start_time": 0, "end_time": 5, "text": "字幕",
+                 "srt_export": True}]
+        vtt = make_subtitles.to_vtt(subs)
+        self.assertTrue(vtt.startswith("WEBVTT"))
+        self.assertIn("00:00:00.000 --> 00:00:05.000", vtt)

@@ -88,7 +88,20 @@ def to_srt(subtitles, offset=0.0, start_index=1):
     return "\n".join(blocks), index
 
 
-def merge_from_manifest(manifest_path):
+def to_vtt(subtitles, offset=0.0):
+    """WebVTT形式（ブラウザ再生用）に変換する。"""
+    blocks = ["WEBVTT\n"]
+    for sub in subtitles:
+        if not sub.get("srt_export", True):
+            continue
+        blocks.append("{} --> {}\n{}\n".format(
+            srt_time(float(sub["start_time"]) + offset).replace(",", "."),
+            srt_time(float(sub["end_time"]) + offset).replace(",", "."),
+            sub["text"].strip()))
+    return "\n".join(blocks)
+
+
+def merge_from_manifest(manifest_path, fmt="srt"):
     with open(manifest_path, encoding="utf-8") as f:
         manifest = json.load(f)
     blocks, index, offset = [], 1, 0.0
@@ -98,7 +111,14 @@ def merge_from_manifest(manifest_path):
         problems = validate_subtitles(data["subtitles"])
         if problems:
             raise ValueError("{}:\n{}".format(clip["clip_id"], "\n".join(problems)))
-        text, index = to_srt(data["subtitles"], offset=offset, start_index=index)
+        if fmt == "vtt":
+            text = to_vtt(data["subtitles"], offset=offset)
+            # 先頭のWEBVTTヘッダーは全体で1回だけ
+            if blocks:
+                text = text.replace("WEBVTT\n\n", "", 1)
+        else:
+            text, index = to_srt(data["subtitles"], offset=offset,
+                                 start_index=index)
         if text:
             blocks.append(text)
         offset += float(clip.get("duration_seconds", 0) or 0)
@@ -111,6 +131,8 @@ def main():
     parser.add_argument("-o", "--output", help="出力SRT（省略時は標準出力）")
     parser.add_argument("--merge", metavar="MANIFEST",
                         help="クリップマニフェストから最終SRTを結合")
+    parser.add_argument("--format", choices=["srt", "vtt"], default="srt",
+                        help="出力形式（既定srt）")
     parser.add_argument("--template", metavar="CLIP_ID",
                         help="字幕JSONテンプレートを作成")
     args = parser.parse_args()
@@ -133,7 +155,7 @@ def main():
         return 0
 
     if args.merge:
-        srt = merge_from_manifest(args.merge)
+        srt = merge_from_manifest(args.merge, fmt=args.format)
     elif args.input:
         data = load_subtitles(args.input)
         problems = validate_subtitles(data["subtitles"])
@@ -141,7 +163,10 @@ def main():
             for p in problems:
                 print("NG: " + p, file=sys.stderr)
             return 1
-        srt, _ = to_srt(data["subtitles"])
+        if args.format == "vtt":
+            srt = to_vtt(data["subtitles"])
+        else:
+            srt, _ = to_srt(data["subtitles"])
     else:
         parser.print_help()
         return 2
