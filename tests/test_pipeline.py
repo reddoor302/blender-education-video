@@ -250,3 +250,19 @@ class TestPlanClips(unittest.TestCase):
     def test_subtitle_duration_minimum(self):
         self.assertEqual(plan_clips.subtitle_duration("短い"), 4.0)
         self.assertGreater(plan_clips.subtitle_duration("あ" * 60), 4.0)
+
+
+import generate_clip_code
+
+
+class TestGenerateClipCode(unittest.TestCase):
+    def test_generate_from_plan(self):
+        data = json.loads(
+            (ROOT / "input" / "job_posting.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            plan_clips.write_plan(data, Path(tmp))
+            written = generate_clip_code.generate(Path(tmp))
+            self.assertEqual(len(written), 6)
+            code = written[2].read_text(encoding="utf-8")
+            self.assertIn("SUBTITLES", code)
+            self.assertEqual(code_safety.check_code(code), [])
