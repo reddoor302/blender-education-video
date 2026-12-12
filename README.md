@@ -34,21 +34,48 @@
 - `output/clips/`：個別クリップの .blend/.mp4/.srt
 - `output/final/`：結合済み最終MP4/SRT・結合マニフェスト
 - `docs/`：設計・操作手順・品質基準
-- `scripts/`：テキスト分割など、制作工程を補助するPythonツール
+- `scripts/`：テキスト分割など制作工程を補助するPythonツール
 
 ※ `script/` は台本などの制作データ、`scripts/` は補助ツールのプログラムです。役割が異なります。
 
-## 最初の実行
-Python 3をインストールし、リポジトリのルートで次を実行します。
+## JSONデータの扱い
 
-```powershell
-python .\\scripts\\text_ingest.py .\\input\\source.txt
-```
+JSONは、チャンクの進捗管理、分析結果の保存、素材カタログ、クリップ管理などの補助用途に使用します。動画生成の入力・実行はBlender Pythonスクリプトで行います。
 
-詳しい手順は `docs/text_ingest_guide.md` を参照してください。
 
-## 操作手順
-詳細は `docs/long_document_pipeline.md` と `docs/chatgpt_to_blender_workflow.md` を参照してください。
+## 安全上の注意
 
-## 安全
-Blender PythonはPC上で任意の処理を実行できるため、生成コードを確認してから実行します。教材に含まれる個人情報・機密情報・著作物の扱いにも注意してください。
+Blender PythonスクリプトはPC上で通常のPythonコードとして実行されます。実行ラッパーはサンドボックスではありません。AIが生成したコードを確認せずに実行しないでください。素材の利用条件・ライセンス、教材に含まれる個人情報や機密情報の取り扱いにも注意してください。
+
+## 動作確認状況（2026-12-12更新）
+
+### 実行環境
+- OS：Windows
+- Python：3.13.7
+- Blender：5.3.1
+- FFmpeg：2026-12-10 build
+
+### テスト結果
+- Pythonユニットテスト：29件成功
+- Blenderスクリプト実行：成功
+- MP4動画出力：成功
+- MP4動画再生：成功
+- 1920×1080・30FPS本番レンダリング（6クリップ連続生成と結合）：成功（2026-12-12確認）
+
+### Blenderプレビュー出力
+- 解像度：本番1920×1080の50%（960×540）
+- 出力形式：MP4
+
+### 備考
+プレビュー動画の生成・再生に加え、1920×1080の本番レンダリングと結合を確認済み。
+
+## ドキュメント
+
+- [システム構成](docs/system_architecture.md)
+- [開発計画](docs/development_plan.md)
+- [テキスト教材の取り込み手順](docs/text_ingest_guide.md)
+- [ChatGPTからBlenderへの操作手順](docs/chatgpt_to_blender_workflow.md)
+- [共通動作部品](docs/motion_parts.md)
+- [素材ライブラリ](docs/asset_library.md)
+- [品質チェック](docs/quality_check_guide.md)
+- [ジャンル横断テスト報告](docs/genre_test_report.md)

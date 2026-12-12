@@ -1,24 +1,24 @@
 {
-  "project": "サンプル教材",
+  "project": "冷蔵倉庫・返礼品出荷作業マニュアル",
   "fps": 30,
   "clips": [
     {
       "clip_id": "clip_001",
-      "title": "データセンター入門",
+      "title": "仕事概要",
       "script": "script/clips/clip_001.md",
       "blender_script": "generated/clips/clip_001.py",
       "subtitles": "script/subtitles/clip_001.json",
       "video": "output/clips/clip_001/clip_001.mp4",
       "srt": "output/clips/clip_001/clip_001.srt",
-      "duration_seconds": 20.0,
+      "duration_seconds": 25.0,
       "depends_on": [],
-      "status": "scripted"
+      "status": "rendered"
     },
     {
       "clip_id": "clip_002",
-      "title": "サーバールームの中身",
+      "title": "服装・持ち物",
       "script": "script/clips/clip_002.md",
-      "blender_script": "generated/clips/clip_002.py",
+      "blender_script": "generated/clips/warehouse_clip_002.py",
       "subtitles": "script/subtitles/clip_002.json",
       "video": "output/clips/clip_002/clip_002.mp4",
       "srt": "output/clips/clip_002/clip_002.srt",
@@ -26,7 +26,63 @@
       "depends_on": [
         "clip_001"
       ],
-      "status": "scripted"
+      "status": "rendered"
+    },
+    {
+      "clip_id": "clip_003",
+      "title": "商品を袋に入れる",
+      "script": "script/clips/clip_003.md",
+      "blender_script": "generated/clips/warehouse_clip_003.py",
+      "subtitles": "script/subtitles/clip_003.json",
+      "video": "output/clips/clip_003/clip_003.mp4",
+      "srt": "output/clips/clip_003/clip_003.srt",
+      "duration_seconds": 35.0,
+      "depends_on": [
+        "clip_002"
+      ],
+      "status": "rendered"
+    },
+    {
+      "clip_id": "clip_004",
+      "title": "封を閉じて送り状を貼る",
+      "script": "script/clips/clip_004.md",
+      "blender_script": "generated/clips/warehouse_clip_004.py",
+      "subtitles": "script/subtitles/clip_004.json",
+      "video": "output/clips/clip_004/clip_004.mp4",
+      "srt": "output/clips/clip_004/clip_004.srt",
+      "duration_seconds": 30.0,
+      "depends_on": [
+        "clip_003"
+      ],
+      "status": "rendered"
+    },
+    {
+      "clip_id": "clip_005",
+      "title": "カゴ台車へ積み付け",
+      "script": "script/clips/clip_005.md",
+      "blender_script": "generated/clips/warehouse_clip_005.py",
+      "subtitles": "script/subtitles/clip_005.json",
+      "video": "output/clips/clip_005/clip_005.mp4",
+      "srt": "output/clips/clip_005/clip_005.srt",
+      "duration_seconds": 30.0,
+      "depends_on": [
+        "clip_004"
+      ],
+      "status": "rendered"
+    },
+    {
+      "clip_id": "clip_006",
+      "title": "繰り返し・重要事項",
+      "script": "script/clips/clip_006.md",
+      "blender_script": "generated/clips/warehouse_clip_006.py",
+      "subtitles": "script/subtitles/clip_006.json",
+      "video": "output/clips/clip_006/clip_006.mp4",
+      "srt": "output/clips/clip_006/clip_006.srt",
+      "duration_seconds": 30.0,
+      "depends_on": [
+        "clip_005"
+      ],
+      "status": "rendered"
     }
   ]
 }

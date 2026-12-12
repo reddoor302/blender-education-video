@@ -132,10 +132,14 @@ import quality_check
 
 class TestQualityCheck(unittest.TestCase):
     def test_extract_subtitles(self):
-        subs = quality_check.extract_subtitles_from_code(
-            ROOT / "generated" / "clips" / "clip_001.py")
-        self.assertEqual(len(subs), 4)
-        self.assertEqual(subs[0][2], "データセンターとは何でしょうか")
+        with tempfile.TemporaryDirectory() as tmp:
+            code = Path(tmp) / "clip_test.py"
+            code.write_text(
+                "SUBTITLES = [(0, 5, '字幕1'), (5, 10, '字幕2')]\n",
+                encoding="utf-8")
+            subs = quality_check.extract_subtitles_from_code(code)
+        self.assertEqual(len(subs), 2)
+        self.assertEqual(subs[0][2], "字幕1")
 
 
 import render_clip
@@ -160,3 +164,145 @@ class TestRenderClip(unittest.TestCase):
             clip, record, render_clip.analyze_error(record))
         self.assertIn("clip_001 再生成依頼", prompt)
         self.assertIn("字幕（SUBTITLES）の文面と時刻は変えない", prompt)
+
+
+import code_safety
+import verify_final
+
+
+class TestCodeSafety(unittest.TestCase):
+    def test_allows_edu_lib(self):
+        self.assertEqual(
+            code_safety.check_code("import edu_lib as edu\nedu.ground()\n"), [])
+
+    def test_rejects_os_import(self):
+        problems = code_safety.check_code("import os\nos.system('x')\n")
+        self.assertTrue(any("import" in p for p in problems))
+
+    def test_rejects_open_and_eval(self):
+        problems = code_safety.check_code("open('x')\neval('1')\n")
+        self.assertEqual(len(problems), 2)
+
+
+class TestVerifyFinal(unittest.TestCase):
+    def test_parse_fps(self):
+        self.assertEqual(verify_final.parse_fps("30/1"), 30.0)
+
+    def test_srt_last_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "final.srt"
+            path.write_text(
+                "1\n00:02:56,000 --> 00:03:00,000\n字幕\n", encoding="utf-8")
+            self.assertEqual(verify_final.srt_last_end(path), 180.0)
+
+
+import job_schema
+
+
+class TestJobSchema(unittest.TestCase):
+    def test_example_posting_is_valid(self):
+        data = json.loads(
+            (ROOT / "input" / "job_posting.json").read_text(encoding="utf-8"))
+        self.assertEqual(job_schema.validate(data), [])
+
+    def test_fact_requires_source(self):
+        data = json.loads(
+            (ROOT / "input" / "job_posting.json").read_text(encoding="utf-8"))
+        data["steps"][0]["source"] = ""
+        problems = job_schema.validate(data)
+        self.assertTrue(any("source" in p for p in problems))
+
+    def test_step_order_must_be_sequential(self):
+        data = json.loads(
+            (ROOT / "input" / "job_posting.json").read_text(encoding="utf-8"))
+        data["steps"][1]["order"] = 5
+        problems = job_schema.validate(data)
+        self.assertTrue(any("order" in p for p in problems))
+
+
+import extract_frames
+
+
+class TestExtractFrames(unittest.TestCase):
+    def test_clip_midpoints(self):
+        manifest = {"clips": [
+            {"clip_id": "clip_001", "duration_seconds": 25},
+            {"clip_id": "clip_002", "duration_seconds": 30},
+        ]}
+        self.assertEqual(
+            extract_frames.clip_midpoints(manifest),
+            [("clip_001", 0.0, 12.5), ("clip_002", 25.0, 40.0)])
+
+
+import plan_clips
+
+
+class TestPlanClips(unittest.TestCase):
+    def test_build_plan_from_example(self):
+        data = json.loads(
+            (ROOT / "input" / "job_posting.json").read_text(encoding="utf-8"))
+        clips = plan_clips.build_plan(data)
+        # 概要 + 準備 + 手順3 + まとめ = 6クリップ
+        self.assertEqual(len(clips), 6)
+        self.assertEqual(clips[0][0], "仕事概要")
+        self.assertEqual(clips[-1][0], "まとめ・重要事項")
+
+    def test_subtitle_duration_minimum(self):
+        self.assertEqual(plan_clips.subtitle_duration("短い"), 5.0)
+        self.assertGreater(plan_clips.subtitle_duration("あ" * 60), 5.0)
+
+
+import generate_clip_code
+
+
+class TestGenerateClipCode(unittest.TestCase):
+    def test_generate_from_plan(self):
+        data = json.loads(
+            (ROOT / "input" / "job_posting.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            plan_clips.write_plan(data, Path(tmp))
+            written = generate_clip_code.generate(Path(tmp))
+            self.assertEqual(len(written), 6)
+            code = written[2].read_text(encoding="utf-8")
+            self.assertIn("SUBTITLES", code)
+            self.assertEqual(code_safety.check_code(code), [])
+
+
+import text_ingest
+
+
+class TestTextIngest(unittest.TestCase):
+    def test_long_paragraph_is_split(self):
+        text = "あ" * 300 + "。" + "い" * 300 + "。" + "う" * 300 + "。\n"
+        paragraphs = text_ingest.split_paragraphs(text)
+        chunks = text_ingest.make_chunks(paragraphs, target=400, overlap=50)
+        self.assertEqual(len(chunks), 3)
+        for chunk in chunks:
+            self.assertLessEqual(len(chunk["text"]), 400)
+        self.assertEqual(chunks[0]["start_char"], 0)
+        self.assertEqual(chunks[-1]["end_char"], 903)
+
+
+class TestWebVtt(unittest.TestCase):
+    def test_to_vtt(self):
+        subs = [{"start_time": 0, "end_time": 5, "text": "字幕",
+                 "srt_export": True}]
+        vtt = make_subtitles.to_vtt(subs)
+        self.assertTrue(vtt.startswith("WEBVTT"))
+        self.assertIn("00:00:00.000 --> 00:00:05.000", vtt)
+
+
+class TestInspectionSheet(unittest.TestCase):
+    def test_build_rows(self):
+        import inspection_sheet
+        data = {"clips": [
+            {"clip_id": "clip_001", "result": "pass", "issues": [],
+             "checked_by": "human", "note": ""},
+            {"clip_id": "clip_002", "result": "fail",
+             "issues": ["ラベル重なり", "字幕小さい"],
+             "checked_by": "ai", "note": ""}]}
+        rows = inspection_sheet.build_rows(data)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0][2], "合格")
+        self.assertEqual(rows[1][3], "ラベル重なり")
+        self.assertIn("改善事項", inspection_sheet.to_markdown(rows))

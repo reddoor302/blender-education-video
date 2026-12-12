@@ -1,0 +1,70 @@
+{
+  "clip_id": "clip_005",
+  "subtitles": [
+    {
+      "subtitle_id": "clip_005_001",
+      "clip_id": "clip_005",
+      "scene_id": "scene_1",
+      "start_time": 0.0,
+      "end_time": 5.0,
+      "text": "袋詰めと送り状の貼り付けが\n終わった商品を運びます。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_005_002",
+      "clip_id": "clip_005",
+      "scene_id": "scene_2",
+      "start_time": 5.0,
+      "end_time": 12.0,
+      "text": "商品をカゴ台車に積みます。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_005_003",
+      "clip_id": "clip_005",
+      "scene_id": "scene_3",
+      "start_time": 12.0,
+      "end_time": 22.0,
+      "text": "商品を順番に積み重ねます。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_005_004",
+      "clip_id": "clip_005",
+      "scene_id": "scene_4",
+      "start_time": 22.0,
+      "end_time": 27.0,
+      "text": "商品をカゴ台車にまとめます。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    },
+    {
+      "subtitle_id": "clip_005_005",
+      "clip_id": "clip_005",
+      "scene_id": "scene_5",
+      "start_time": 27.0,
+      "end_time": 30.0,
+      "text": "この作業を繰り返します。",
+      "speaker": "",
+      "source_pages": "",
+      "subtitle_type": "narration",
+      "burn_in": true,
+      "srt_export": true
+    }
+  ]
+}

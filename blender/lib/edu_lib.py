@@ -64,7 +64,7 @@ def load_theme(name="lowpoly_edu"):
 # シーン初期化
 # ------------------------------------------------------------
 
-def setup_scene(fps=30, frame_end=300, resolution=(1280, 720),
+def setup_scene(fps=30, frame_end=300, resolution=(1920, 1080),
                 background=None, theme="lowpoly_edu"):
     if theme:
         try:
@@ -81,6 +81,16 @@ def setup_scene(fps=30, frame_end=300, resolution=(1280, 720),
             if item.users == 0:
                 block.remove(item)
     scene = bpy.context.scene
+
+    # 教育用動画向けに色をはっきり表示する
+    try:
+        scene.view_settings.view_transform = "Standard"
+        scene.view_settings.look = "None"
+        scene.view_settings.exposure = 0.0
+        scene.view_settings.gamma = 1.0
+    except Exception as e:
+        print("[EDU] Color management setting:", e)
+
     engines = bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys()
     if "BLENDER_EEVEE_NEXT" in engines:
         scene.render.engine = "BLENDER_EEVEE_NEXT"
@@ -90,6 +100,9 @@ def setup_scene(fps=30, frame_end=300, resolution=(1280, 720),
         scene.render.engine = "BLENDER_WORKBENCH"
     scene.render.resolution_x, scene.render.resolution_y = resolution
     scene.render.resolution_percentage = 100
+    eevee = getattr(scene, "eevee", None)
+    if eevee is not None and hasattr(eevee, "taa_render_samples"):
+        eevee.taa_render_samples = 16
     scene.render.fps = fps
     scene.frame_start = 1
     scene.frame_end = frame_end
@@ -102,8 +115,8 @@ def setup_scene(fps=30, frame_end=300, resolution=(1280, 720),
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
     if bg:
-        bg.inputs[0].default_value = background
-        bg.inputs[1].default_value = 0.7
+        bg.inputs[0].default_value = (*_srgb_to_linear(background), 1.0)
+        bg.inputs[1].default_value = 0.45
     _materials.clear()
     return scene
 
@@ -144,6 +157,14 @@ def jp_font():
 _materials = {}
 
 
+def _srgb_to_linear(color):
+    """テーマやコードで指定する色はsRGB前提。Blender内部の
+    リニア色に変換しないと全体が青白く色あせて見える。"""
+    def convert(c):
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    return tuple(convert(c) for c in color[:3])
+
+
 def mat(name, color, roughness=0.8):
     if name in _materials:
         return _materials[name]
@@ -151,7 +172,7 @@ def mat(name, color, roughness=0.8):
     m.use_nodes = True
     bsdf = m.node_tree.nodes.get("Principled BSDF")
     if bsdf:
-        bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+        bsdf.inputs["Base Color"].default_value = (*_srgb_to_linear(color), 1.0)
         bsdf.inputs["Roughness"].default_value = roughness
     _materials[name] = m
     return m
@@ -411,14 +432,14 @@ def camera(preset="overview", target_loc=(0, 0.3, 1.0), lens=34):
     return cam
 
 
-def lights(sun_energy=3.0):
+def lights(sun_energy=2.2):
     bpy.ops.object.light_add(type="SUN", location=(8, -6, 18))
     sun = bpy.context.active_object
     sun.data.energy = sun_energy
     sun.rotation_euler = (math.radians(48), 0, math.radians(35))
     bpy.ops.object.light_add(type="AREA", location=(0, -10, 14))
     fill = bpy.context.active_object
-    fill.data.energy = 600
+    fill.data.energy = 250
     fill.data.shape = "DISK"
     fill.data.size = 13
     fill.rotation_euler = (math.radians(55), 0, 0)
@@ -685,4 +706,165 @@ def forklift(name, loc=(0, 0, 0), body_color=(0.95, 0.70, 0.15)):
                     (-0.8, 1.05, 0.32), (0.8, 1.05, 0.32)]:
         cylinder("Wheel", (x, y, r), r, 0.28, black, parent=root,
                  rot=(0, math.radians(90), 0))
+    return root
+
+
+# ------------------------------------------------------------
+# 共通動作部品（Phase 3）
+# 生成コードは個別にキーフレームを書かず、これらを組み合わせる。
+# ------------------------------------------------------------
+
+def move_arc(obj, start_frame, end_frame, to_loc, arc_height=0.8):
+    """放物線を描いて移動する（持ち上げて運ぶ動き）。"""
+    from_loc = tuple(obj.location)
+    mid_frame = (start_frame + end_frame) // 2
+    mid_loc = ((from_loc[0] + to_loc[0]) / 2,
+               (from_loc[1] + to_loc[1]) / 2,
+               max(from_loc[2], to_loc[2]) + arc_height)
+    key(obj, start_frame, loc=from_loc)
+    key(obj, mid_frame, loc=mid_loc)
+    key(obj, end_frame, loc=to_loc)
+
+
+def pick_up(obj, start_frame, end_frame, lift=0.9):
+    """その場で持ち上げる。"""
+    loc = tuple(obj.location)
+    key(obj, start_frame, loc=loc)
+    key(obj, end_frame, loc=(loc[0], loc[1], loc[2] + lift))
+
+
+def put_into(obj, start_frame, end_frame, into_loc, arc_height=0.9):
+    """容器（袋・箱）の中へ入れる。"""
+    move_arc(obj, start_frame, end_frame, into_loc, arc_height=arc_height)
+
+
+def seal(flap, start_frame, end_frame, closed_deg=-100):
+    """袋の口などのフラップを回転させて閉じる。"""
+    key(flap, start_frame, rot=(0, 0, 0))
+    key(flap, end_frame, rot=(math.radians(closed_deg), 0, 0))
+
+
+def attach_label(label_obj, start_frame, end_frame, target_loc,
+                 arc_height=0.5):
+    """送り状などのラベルを対象へ貼り付ける位置まで運ぶ。"""
+    move_arc(label_obj, start_frame, end_frame, target_loc,
+             arc_height=arc_height)
+
+
+def stack_items(items, start_frame, per_item_frames, base_loc,
+                columns=2, dx=0.85, dy=0.75, dz=0.55, arc_height=1.0):
+    """複数アイテムを順番に積み付ける。終了フレームを返す。"""
+    frame = start_frame
+    for i, obj in enumerate(items):
+        col = i % columns
+        row = (i // columns) % 2
+        level = i // (columns * 2)
+        target = (base_loc[0] + col * dx,
+                  base_loc[1] + row * dy,
+                  base_loc[2] + level * dz)
+        move_arc(obj, frame, frame + per_item_frames, target,
+                 arc_height=arc_height)
+        frame += per_item_frames
+    return frame
+
+
+def cage_cart(name, loc=(0, 0, 0), frame_color=(0.35, 0.40, 0.46)):
+    """カゴ台車。戻り値のルートを move_cart で移動できる。"""
+    root = empty(name, loc)
+    metal = mat("cart_metal", frame_color, roughness=0.4)
+    black = mat("black", (0.08, 0.08, 0.08))
+    box("CartBase", (0, 0, 0.35), (2.2, 1.5, 0.1), metal, parent=root)
+    for x in (-1.05, 1.05):
+        for y in (-0.7, 0.7):
+            box("CartPost", (x, y, 1.65), (0.1, 0.1, 2.6), metal, parent=root)
+    for z in (1.1, 1.9, 2.9):
+        box("CartRailF", (0, -0.7, z), (2.2, 0.08, 0.08), metal, parent=root)
+        box("CartRailB", (0, 0.7, z), (2.2, 0.08, 0.08), metal, parent=root)
+        box("CartRailL", (-1.05, 0, z), (0.08, 1.5, 0.08), metal, parent=root)
+        box("CartRailR", (1.05, 0, z), (0.08, 1.5, 0.08), metal, parent=root)
+    for x in (-0.9, 0.9):
+        for y in (-0.55, 0.55):
+            cylinder("CartWheel", (x, y, 0.18), 0.18, 0.1, black,
+                     parent=root, rot=(math.radians(90), 0, 0))
+    return root
+
+
+def move_cart(cart, start_frame, end_frame, to_loc):
+    """台車を水平移動する（積んだ荷物は子にしておくこと）。"""
+    from_loc = tuple(cart.location)
+    key(cart, start_frame, loc=from_loc)
+    key(cart, end_frame, loc=(to_loc[0], to_loc[1], from_loc[2]))
+
+
+def frame_camera(objects, lens=42, margin=1.25, height=7):
+    """対象オブジェクト群が収まるようカメラ位置と注視点を自動調整する。"""
+    xs, ys, zs = [], [], []
+    for obj in objects:
+        loc = obj.location
+        xs.append(loc[0]); ys.append(loc[1]); zs.append(loc[2])
+    center = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2,
+              (min(zs) + max(zs)) / 2)
+    span = max(max(xs) - min(xs), 4.0) * margin
+    distance = span * 1.9
+    target = empty("CameraTarget", (center[0], center[1], center[2] + 0.6))
+    bpy.ops.object.camera_add(
+        location=(center[0], center[1] - distance, height))
+    cam = bpy.context.active_object
+    cam.name = "Camera"
+    cam.data.lens = lens
+    con = cam.constraints.new(type="TRACK_TO")
+    con.target = target
+    con.track_axis = "TRACK_NEGATIVE_Z"
+    con.up_axis = "UP_Y"
+    bpy.context.scene.camera = cam
+    return cam
+
+
+def pallet(name, loc=(0, 0, 0), wood_color=(0.72, 0.55, 0.35)):
+    """木製パレット。"""
+    root = empty(name, loc)
+    wood = mat("pallet_wood", wood_color)
+    for y in (-0.55, 0, 0.55):
+        box("PalletBoard", (0, y, 0.16), (1.6, 0.28, 0.06), wood, parent=root)
+        box("PalletBoardLow", (0, y, 0.03), (1.6, 0.28, 0.06), wood, parent=root)
+    for x in (-0.65, 0, 0.65):
+        for y in (-0.55, 0, 0.55):
+            box("PalletBlock", (x, y, 0.095), (0.22, 0.22, 0.07),
+                wood, parent=root)
+    return root
+
+
+def cardboard_stack(name, loc=(0, 0, 0), rows=2, cols=2, levels=2,
+                    box_color=(0.78, 0.62, 0.42)):
+    """段ボール箱の積み上げ。"""
+    root = empty(name, loc)
+    carton = mat("carton", box_color)
+    tape = mat("carton_tape", (0.62, 0.48, 0.32))
+    for level in range(levels):
+        for row in range(rows):
+            for col in range(cols):
+                x = (col - (cols - 1) / 2) * 1.05
+                y = (row - (rows - 1) / 2) * 0.85
+                z = 0.4 + level * 0.82
+                box("CardboardBox", (x, y, z), (1.0, 0.8, 0.8),
+                    carton, parent=root)
+                box("CardboardTape", (x, y, z + 0.41), (1.02, 0.18, 0.02),
+                    tape, parent=root)
+    return root
+
+
+def conveyor(name, loc=(0, 0, 0), length=6.0,
+             frame_color=(0.35, 0.40, 0.46)):
+    """ベルトコンベア。"""
+    root = empty(name, loc)
+    metal = mat("conveyor_metal", frame_color, roughness=0.4)
+    belt = mat("conveyor_belt", (0.15, 0.16, 0.18))
+    box("ConveyorBelt", (0, 0, 0.95), (length, 1.1, 0.1), belt, parent=root)
+    for x in (-length / 2 + 0.3, length / 2 - 0.3):
+        for y in (-0.45, 0.45):
+            box("ConveyorLeg", (x, y, 0.45), (0.12, 0.12, 0.9),
+                metal, parent=root)
+    for y in (-0.58, 0.58):
+        box("ConveyorRail", (0, y, 1.1), (length, 0.06, 0.18),
+            metal, parent=root)
     return root

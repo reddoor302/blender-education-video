@@ -60,7 +60,41 @@ def split_paragraphs(text: str) -> list[dict]:
     return result
 
 
+def split_long_paragraph(para: dict, target: int) -> list[dict]:
+    """上限を超える段落を文境界（。！？と改行）で安全に分割する。
+
+    元文章の位置情報（start_char/end_char）を保持する。
+    """
+    text = para["text"]
+    if len(text) <= target:
+        return [para]
+    pieces = []
+    start = 0
+    while start < len(text):
+        end = min(start + target, len(text))
+        if end < len(text):
+            # 上限以内で最後の文境界を探す
+            boundary = max(text.rfind(mark, start, end)
+                           for mark in ("。", "！", "？", "\n"))
+            if boundary > start:
+                end = boundary + 1
+        piece = text[start:end].strip()
+        if piece:
+            offset = text.find(piece, start)
+            pieces.append({
+                "text": piece,
+                "start_char": para["start_char"] + offset,
+                "end_char": para["start_char"] + offset + len(piece),
+                "paragraph_id": para["paragraph_id"],
+                "is_heading": False,
+            })
+        start = end
+    return pieces
+
+
 def make_chunks(paragraphs: list[dict], target: int, overlap: int) -> list[dict]:
+    paragraphs = [piece for para in paragraphs
+                  for piece in split_long_paragraph(para, target)]
     chunks = []
     current: list[dict] = []
     current_len = 0
